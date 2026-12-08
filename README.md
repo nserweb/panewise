@@ -153,7 +153,7 @@ dotnet run --project tools\ZoneProbe -c Release -- selftest
 
 ## About
 
-Panewise is made by **Noah** at **nserweb**. It started as a personal tool: one big screen should feel like several monitors, without giving up the Windows features you already rely on. Feedback and ideas are welcome in [Issues](https://github.com/nserweb/panewise/issues).
+Panewise is made by **nserweb**. Feedback and ideas are welcome in [Issues](https://github.com/nserweb/panewise/issues).
 
 ## License
 
