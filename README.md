@@ -155,4 +155,8 @@ dotnet run --project tools\ZoneProbe -c Release -- selftest
 
 Panewise is made by **Noah** at **nserweb**. It started as a personal tool: one big screen should feel like several monitors, without giving up the Windows features you already rely on. Feedback and ideas are welcome in [Issues](https://github.com/nserweb/panewise/issues).
 
+## License
+
+Panewise is open source under the [MIT License](LICENSE): you may use, change and share it freely, as long as the copyright notice stays with it. It comes without any warranty.
+
 © 2026 nserweb. Windows is a trademark of Microsoft; Panewise is not affiliated with Microsoft.
