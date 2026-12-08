@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <!-- Uit: WPF en WinForms hebben klassen met dezelfde naam (Application, MessageBox). -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Alleen voor het icoon in het systeemvak (NotifyIcon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- DPI staat bewust in app.manifest: dat is de manier voor WPF. De WinForms-waarschuwing geldt alleen voor WinForms-apps. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <AssemblyName>Panewise</AssemblyName>
+    <Product>Panewise</Product>
+    <Company>nserweb</Company>
+    <Authors>Noah (nserweb)</Authors>
+    <Description>Split one big screen into virtual monitors, each with its own Windows 11 style taskbar.</Description>
+    <Copyright>© 2026 nserweb</Copyright>
+    <Version>0.1.0</Version>
+    <InformationalVersion>0.1.0-beta</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>Assets\panewise.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Panewise.Core\Panewise.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\panewise.png" />
+    <EmbeddedResource Include="Assets\panewise.ico" LogicalName="panewise.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+</Project>

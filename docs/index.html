@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panewise · One screen. As many monitors as you want.</title>
+  <meta name="description" content="Panewise splits one big or ultrawide display into virtual monitors on Windows. Windows maximize inside their own zone, Win+arrows move them between zones, and every zone can get its own Windows 11-style taskbar.">
+  <meta property="og:title" content="Panewise · One screen. As many monitors as you want.">
+  <meta property="og:description" content="Split one big screen into virtual monitors on Windows, each with its own taskbar. Free public beta.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nserweb.github.io/panewise/">
+  <meta property="og:image" content="https://nserweb.github.io/panewise/assets/logo.png">
+  <meta name="theme-color" content="#4562f0">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Panewise home">
+        <img src="assets/logo.png" alt="" width="32" height="32">
+        <span>Panewise</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#taskbars">Taskbars</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="https://github.com/nserweb/panewise">GitHub</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-primary btn-small" href="#install">Download beta</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap hero-inner">
+        <p class="badge"><span class="dot" aria-hidden="true"></span> Public beta 0.1 · Free for Windows</p>
+        <h1>One screen.<br><span class="grad">As many monitors as you want.</span></h1>
+        <p class="lead">
+          Panewise splits a big or ultrawide display into virtual monitors. Windows maximize inside their own zone,
+          <kbd>Win</kbd>+<kbd>←</kbd>/<kbd>→</kbd> moves them between zones, and every zone can have its own
+          Windows&nbsp;11-style taskbar.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/nserweb/panewise/releases/download/v0.1.0-beta/Panewise-Setup-0.1.0-beta.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/nserweb/panewise">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            View on GitHub
+          </a>
+        </div>
+        <p class="fineprint">Version 0.1.0 beta · 69 MB · Windows 11 · No account, no admin rights needed</p>
+      </div>
+
+      <!-- Interactive monitor demo -->
+      <div class="wrap">
+        <figure class="demo" aria-label="Animated example of one screen split into virtual monitors">
+          <div class="monitor">
+            <div class="screen" id="screen">
+              <div class="zone" data-app="code"><div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="body"></div></div><div class="tb"></div></div>
+              <div class="zone" data-app="web"><div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="body"></div></div><div class="tb"></div></div>
+              <div class="zone" data-app="chat"><div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="body"></div></div><div class="tb"></div></div>
+              <div class="zone" data-app="notes"><div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="body"></div></div><div class="tb"></div></div>
+            </div>
+          </div>
+          <div class="stand" aria-hidden="true"></div>
+          <figcaption>
+            <div class="layout-picker" role="group" aria-label="Example layouts">
+              <button type="button" data-layout="focus" aria-pressed="true">Focus + two</button>
+              <button type="button" data-layout="columns" aria-pressed="false">Three columns</button>
+              <button type="button" data-layout="grid" aria-pressed="false">Grid</button>
+              <button type="button" data-layout="split" aria-pressed="false">Side by side</button>
+            </div>
+            <p class="demo-note">An illustration of layouts you can draw yourself. Each zone gets its own taskbar.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps to more monitors, without buying any.</h2>
+        <ol class="steps">
+          <li>
+            <span class="num">1</span>
+            <h3>Draw your layout</h3>
+            <p>Start from one empty screen and press <strong>+</strong> to add zones. Drag them, pull edges and corners, and they snap to each other and to neat ratios. Prefer a head start? Pick a template.</p>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <h3>Work like you have more screens</h3>
+            <p>Maximize a window and it fills its zone, not the whole display. Snap with <kbd>Win</kbd>+<kbd>↑</kbd>, double-click the title bar or drag to the top edge, exactly like you already do.</p>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <h3>Switch in a keystroke</h3>
+            <p>Keep as many layouts as you like: one for coding, one for meetings, one for focus. Switch with <kbd>Win</kbd>+<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>9</kbd> or from the tray icon.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section alt" id="features">
+      <div class="wrap">
+        <p class="eyebrow">Features</p>
+        <h2>Everything a second monitor gives you. On the screen you already have.</h2>
+        <div class="grid">
+          <article class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="10" height="16" rx="2"/><rect x="15" y="4" width="6" height="7" rx="1.5"/><rect x="15" y="13" width="6" height="7" rx="1.5"/></svg></div>
+            <h3>Free-form layouts</h3>
+            <p>Up to 40 zones per layout and 50 layouts. Drag, resize, snap, type exact pixels or nudge with the arrow keys. Undo for 60 steps. Overlaps and empty space are shown as you edit.</p>
+          </article>
+          <article class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16h18"/><circle cx="7" cy="18" r=".6"/><path d="M10 18h4"/></svg></div>
+            <h3>A taskbar per zone</h3>
+            <p>Give any zone its own taskbar that looks and works like the one in Windows 11, or a slim compact bar. It only shows the windows that live in that zone.</p>
+          </article>
+          <article class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M6 11h1M10 11h1M14 11h1M18 11h0M7 15h10"/></svg></div>
+            <h3>Keyboard first</h3>
+            <p><kbd>Win</kbd>+<kbd>←</kbd>/<kbd>→</kbd> moves a window to the next zone and on to your other displays. <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> moves it up or down. Every shortcut group can be turned off.</p>
+          </article>
+          <article class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h3>Works with every app</h3>
+            <p>Classic apps, Store apps and apps with custom title bars. Optional administrator mode makes apps like Task Manager fit too. Full-screen games are left alone.</p>
+          </article>
+          <article class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>Instant and out of the way</h3>
+            <p>Panewise lives in the system tray. Every change applies immediately, a thin divider shows where zones meet, and the Windows taskbar always comes back when you quit.</p>
+          </article>
+          <article class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+            <h3>Private by design</h3>
+            <p>No account, no telemetry and no internet connection needed. Settings stay on your PC in a readable file, and logs never contain window titles. English and Dutch included.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Taskbars -->
+    <section class="section" id="taskbars">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Taskbars</p>
+          <h2>The Windows 11 taskbar, in every zone.</h2>
+          <p>Each zone can get a taskbar that matches the real one: your pinned apps in the same order, windows grouped per app with the accent-coloured indicator, live previews on hover, and the clock in the corner. It follows light and dark mode and is translucent.</p>
+          <p>Every part can be switched on or off, with a live preview while you choose. Prefer something minimal? The <strong>Compact</strong> style is a slim bar with window titles.</p>
+          <ul class="chips" aria-label="Taskbar parts you can turn on or off">
+            <li>Start button</li><li>Search box or icon</li><li>Task view</li><li>Pinned apps</li><li>Window titles</li>
+            <li>Hover previews</li><li>System icons</li><li>Clock and date</li><li>Show desktop</li><li>Centred or left</li><li>Height</li><li>Translucency</li>
+          </ul>
+        </div>
+        <div class="tb-showcase" aria-hidden="true">
+          <div class="preview-card">
+            <div class="pv-thumb"><div class="pv-bar"></div><div class="pv-lines"><i></i><i></i><i></i></div></div>
+            <span>Live preview</span>
+          </div>
+          <div class="bigbar">
+            <div class="bb-center">
+              <span class="bb-start"><i></i><i></i><i></i><i></i></span>
+              <span class="bb-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Search</span>
+              <span class="bb-app c1"></span>
+              <span class="bb-app c2 active"></span>
+              <span class="bb-app c3 open"></span>
+              <span class="bb-app c4"></span>
+            </div>
+            <div class="bb-tray">
+              <svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".8"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+              <span class="bb-clock">14:32<br>8-12-2026</span>
+            </div>
+          </div>
+          <div class="compactbar">
+            <span class="cb-item active"><i class="c2"></i>Project notes</span>
+            <span class="cb-item"><i class="c3"></i>Inbox</span>
+            <span class="cb-item"><i class="c1"></i>Terminal</span>
+            <span class="cb-label">Compact style</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shortcuts -->
+    <section class="section alt" id="shortcuts">
+      <div class="wrap">
+        <p class="eyebrow">Shortcuts</p>
+        <h2>Your muscle memory still works.</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">What</th><th scope="col">How</th></tr></thead>
+            <tbody>
+              <tr><td>Maximize inside the zone</td><td>Maximize button, double-click the title bar, <kbd>Win</kbd>+<kbd>↑</kbd> or drag to the top edge</td></tr>
+              <tr><td>Restore</td><td>Maximize again, <kbd>Win</kbd>+<kbd>↓</kbd>, or drag the window away</td></tr>
+              <tr><td>Move to the zone next to it</td><td><kbd>Win</kbd>+<kbd>←</kbd> or <kbd>Win</kbd>+<kbd>→</kbd>, continuing to your other displays at the edge</td></tr>
+              <tr><td>Move to the zone above or below</td><td><kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> or <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>↓</kbd></td></tr>
+              <tr><td>Switch layout</td><td><kbd>Win</kbd>+<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>9</kbd>, or right-click the tray icon › Layout</td></tr>
+              <tr><td>Open settings</td><td>Double-click the tray icon, or start Panewise again</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section class="section" id="install">
+      <div class="wrap">
+        <p class="eyebrow">Install</p>
+        <h2>Up and running in under a minute.</h2>
+        <div class="install">
+          <ol class="install-steps">
+            <li>
+              <h3>Download the installer</h3>
+              <p><a href="https://github.com/nserweb/panewise/releases/download/v0.1.0-beta/Panewise-Setup-0.1.0-beta.exe">Panewise-Setup-0.1.0-beta.exe</a> (69 MB). It contains everything it needs, so you don't have to install .NET.</p>
+            </li>
+            <li>
+              <h3>Run it and click Install</h3>
+              <p>Panewise installs for your Windows account only, without administrator rights. Choose whether it starts with Windows and whether you want a desktop shortcut.</p>
+            </li>
+            <li>
+              <h3>Draw your first layout</h3>
+              <p>A short wizard asks which screen to split and how. After that, Panewise lives in the system tray near the clock.</p>
+            </li>
+          </ol>
+          <aside class="note">
+            <h3>“Windows protected your PC”?</h3>
+            <p>This beta isn't code-signed yet, so Microsoft Defender SmartScreen may warn you the first time. Click <strong>More info</strong> and then <strong>Run anyway</strong>.</p>
+            <p>Want to be sure the file is the real one? Compare its SHA-256 with the checksum on the <a href="https://github.com/nserweb/panewise/releases/tag/v0.1.0-beta">release page</a>:</p>
+            <pre><code>Get-FileHash .\Panewise-Setup-0.1.0-beta.exe</code></pre>
+            <h3>Requirements</h3>
+            <p>Windows 11, 64-bit. Windows 10 may work but hasn't been tested in this beta.</p>
+            <h3>Uninstall</h3>
+            <p>Settings › Apps › Installed apps › Panewise › Uninstall. You can choose whether to keep your layouts.</p>
+          </aside>
+        </div>
+        <div class="cta center">
+          <a class="btn btn-primary" href="https://github.com/nserweb/panewise/releases/download/v0.1.0-beta/Panewise-Setup-0.1.0-beta.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
+            Download Panewise 0.1.0 beta
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/nserweb/panewise/releases">All releases</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section alt" id="faq">
+      <div class="wrap narrow">
+        <p class="eyebrow">FAQ</p>
+        <h2>Good questions.</h2>
+        <details>
+          <summary>Does Panewise change my display settings?</summary>
+          <p>No. Windows still sees one physical display with the same resolution and scaling. Panewise only decides where windows go when you maximize or move them. Your other displays stay exactly as they are.</p>
+        </details>
+        <details>
+          <summary>What happens to the normal Windows taskbar?</summary>
+          <p>You choose per layout: keep it, auto-hide it, or hide it and use the zone taskbars instead. Whenever Panewise quits, the Windows taskbar comes back. If Panewise ever crashes, it is restored on the next start.</p>
+        </details>
+        <details>
+          <summary>Do games and full-screen apps still work?</summary>
+          <p>Yes. Exclusive and borderless full-screen apps are left alone, and you can add any app to the exceptions list so it maximizes over the whole display.</p>
+        </details>
+        <details>
+          <summary>Why would I enable administrator mode?</summary>
+          <p>Windows only lets a program move windows of apps that run as administrator (like Task Manager) if it runs as administrator too. Turn on <em>Also apps with administrator rights</em> on the Windows page of the settings. Windows asks once; starting with Windows then goes through a scheduled task without asking again.</p>
+        </details>
+        <details>
+          <summary>Does it collect any data?</summary>
+          <p>No. Panewise has no account, no telemetry and makes no network connections. Your settings are a JSON file in <code>%AppData%\Panewise</code>, and logs in <code>%LocalAppData%\Panewise\logs</code> are cleaned up after 7 days and never contain window titles.</p>
+        </details>
+        <details>
+          <summary>What isn't there yet?</summary>
+          <p>Zone taskbars don't show other apps' tray icons, widgets, Copilot, jump lists or badges. Dark mode, a taskbar at the top and screens with different scaling have had less testing. This is a beta, so feedback is very welcome on <a href="https://github.com/nserweb/panewise/issues">GitHub Issues</a>.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. The beta is free to download and use.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="wrap about">
+        <img src="assets/logo.png" alt="" width="96" height="96">
+        <div>
+          <p class="eyebrow">About us</p>
+          <h2>Made by nserweb.</h2>
+          <p>Panewise is built by <strong>Noah</strong> at <strong>nserweb</strong>. It started as a personal tool: one big screen should feel like several monitors, without giving up the Windows features you already rely on. Snapping, shortcuts and the taskbar should just keep working.</p>
+          <p>This is the first public beta. If something doesn't work the way you expect, or you have an idea, <a href="https://github.com/nserweb/panewise/issues">open an issue on GitHub</a>. Every bit of feedback helps shape the next version.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="brand small"><img src="assets/logo.png" alt="" width="24" height="24"><span>Panewise</span></div>
+      <p>© 2026 nserweb · Made by Noah · <a href="https://github.com/nserweb/panewise">GitHub</a></p>
+      <p class="muted">Windows is a trademark of Microsoft. Panewise is not affiliated with Microsoft.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

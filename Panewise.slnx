@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Panewise.Core/Panewise.Core.csproj" />
+    <Project Path="src/Panewise/Panewise.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ZoneProbe/ZoneProbe.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+dist/
+.vs/
+*.user
+
+# Logs from the app, the spike and ZoneProbe
+logs/
+
+# Local working notes (Dutch design notes and phase reports) and the phase 0 prototype
+notes/
+spike/
+
+# Local tooling
+.claude/

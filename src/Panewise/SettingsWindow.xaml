@@ -1,0 +1,699 @@
+<ui:FluentWindow x:Class="Panewise.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:l="clr-namespace:Panewise"
+                 Title="Panewise"
+                 Width="1100" Height="820" MinWidth="900" MinHeight="600"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <ui:FluentWindow.Resources>
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="PageIntro" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,0,20" />
+            <Setter Property="MaxWidth" Value="780" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,22,0,8" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style x:Key="CardText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="Card" TargetType="ui:CardControl" BasedOn="{StaticResource {x:Type ui:CardControl}}">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style>
+                        <Setter Property="Control.Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Border CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="Back" CornerRadius="6" Background="Transparent" BorderThickness="2" BorderBrush="Transparent" />
+                            <Border x:Name="Pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ValueLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="PixelBox" TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
+            <Setter Property="Width" Value="92" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="ClearButtonEnabled" Value="False" />
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Grid.Row="0" Title="Panewise" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigatie -->
+            <DockPanel Grid.Column="0" Margin="12,4,8,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,4,0,18">
+                    <Border Width="34" Height="34" CornerRadius="8" Background="#3B5BDB" Margin="0,0,10,0">
+                        <Grid Margin="7,9">
+                            <Border BorderBrush="White" BorderThickness="1.6" CornerRadius="2" />
+                            <Rectangle Width="1.6" Fill="White" HorizontalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Panewise" FontWeight="SemiBold" />
+                        <TextBlock x:Name="StatusText" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="164" />
+                    </StackPanel>
+                </StackPanel>
+                <ListBox x:Name="Nav" SelectionChanged="Nav_SelectionChanged" BorderThickness="0" Background="Transparent">
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.Layouts}" Tag="PageLayouts" IsSelected="True">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Board24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.Layouts}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.Monitor}" Tag="PageMonitor">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Desktop24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.Monitor}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.Look}" Tag="PageLook">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="PaintBrush24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.Look}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.Taskbars}" Tag="PageTaskbars">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="TableBottomRow24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.Taskbars}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.Windows}" Tag="PageBehaviour">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Window24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.Windows}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.Keys}" Tag="PageKeys">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Keyboard24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.Keys}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.Exclusions}" Tag="PageApps">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="AppsList24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.Exclusions}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Style="{StaticResource NavItem}" AutomationProperties.Name="{l:Tr Nav.General}" Tag="PageGeneral">
+                        <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Settings24" Margin="0,0,12,0" /><TextBlock Text="{l:Tr Nav.General}" /></StackPanel>
+                    </ListBoxItem>
+                </ListBox>
+            </DockPanel>
+
+            <!-- Pagina's -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ui:InfoBar x:Name="ErrorBar" Grid.Row="0" Margin="24,0,32,8" Severity="Warning" IsClosable="False" IsOpen="False" Title="{l:Tr Settings.NotSaved}" />
+                <ScrollViewer x:Name="PageScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,0,32,32">
+                    <Grid>
+                        <!-- Indelingen -->
+                        <StackPanel x:Name="PageLayouts">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Layouts}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Layouts.Intro}" />
+
+                            <WrapPanel x:Name="LayoutChips" Margin="0,0,0,8" />
+
+                            <Border Style="{StaticResource Panel}" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" MaxWidth="320" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:TextBox x:Name="LayoutName" Grid.Column="0" PlaceholderText="{l:Tr Layouts.NamePlaceholder}"
+                                                    AutomationProperties.Name="{l:Tr Layouts.NamePlaceholder}"
+                                                    LostKeyboardFocus="LayoutName_Commit" KeyDown="LayoutName_KeyDown" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                            <ui:Button x:Name="UseLayoutButton" Content="{l:Tr Layouts.Use}" Appearance="Primary" Icon="{ui:SymbolIcon Checkmark24}" Margin="8,0,0,0" Click="UseLayout_Click" />
+                                            <ui:Button Content="{l:Tr Layouts.Duplicate}" Icon="{ui:SymbolIcon Copy24}" Margin="8,0,0,0" Click="DuplicateLayout_Click" />
+                                            <ui:Button x:Name="DeleteLayoutButton" Content="{l:Tr Layouts.Delete}" Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" Click="DeleteLayout_Click" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <WrapPanel Margin="0,0,0,10">
+                                        <ui:Button x:Name="AddZoneButton" Content="{l:Tr Editor.Add}" Icon="{ui:SymbolIcon Add24}" Margin="0,0,6,6" Click="AddZone_Click" />
+                                        <ui:Button x:Name="SplitColumnsButton" Content="{l:Tr Editor.SplitColumns}" Icon="{ui:SymbolIcon SplitVertical24}" Margin="0,0,6,6" Click="SplitColumns_Click" />
+                                        <ui:Button x:Name="SplitRowsButton" Content="{l:Tr Editor.SplitRows}" Icon="{ui:SymbolIcon SplitHorizontal24}" Margin="0,0,6,6" Click="SplitRows_Click" />
+                                        <ui:Button x:Name="RemoveZoneButton" Content="{l:Tr Editor.Remove}" Icon="{ui:SymbolIcon DismissCircle24}" Margin="0,0,6,6" Click="RemoveZone_Click" />
+                                        <ui:Button x:Name="UndoButton" Content="{l:Tr Editor.Undo}" Icon="{ui:SymbolIcon ArrowUndo24}" Margin="0,0,6,6" Click="Undo_Click" />
+                                        <ui:Button Content="{l:Tr Editor.ShowOnScreen}" Icon="{ui:SymbolIcon Eye24}" Margin="0,0,6,6" Click="ShowOnScreen_Click" />
+                                    </WrapPanel>
+
+                                    <Border Height="430" CornerRadius="8" Background="{DynamicResource ControlFillColorDefaultBrush}">
+                                        <Grid x:Name="EditorHost" />
+                                    </Border>
+                                    <StackPanel x:Name="ProblemPanel" Orientation="Horizontal" Margin="2,10,0,0" Visibility="Collapsed">
+                                        <ui:SymbolIcon Symbol="Warning24" Foreground="#C42B1C" Margin="0,0,8,0" />
+                                        <TextBlock x:Name="ProblemText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource CardText}" Margin="2,10,0,0" Text="{l:Tr Editor.Help}" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock x:Name="SelectedZoneTitle" Style="{StaticResource Section}" Text="{l:Tr Zone.Title}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Ruler24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Zone.Position}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Zone.PositionText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Zone.Left}" Margin="2,0,0,2" />
+                                        <ui:TextBox x:Name="ZoneLeft" Style="{StaticResource PixelBox}" Tag="x" AutomationProperties.Name="{l:Tr Zone.Left}" KeyDown="ZonePixels_KeyDown" LostKeyboardFocus="ZonePixels_Commit" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Zone.Top}" Margin="2,0,0,2" />
+                                        <ui:TextBox x:Name="ZoneTop" Style="{StaticResource PixelBox}" Tag="y" AutomationProperties.Name="{l:Tr Zone.Top}" KeyDown="ZonePixels_KeyDown" LostKeyboardFocus="ZonePixels_Commit" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Zone.Width}" Margin="2,0,0,2" />
+                                        <ui:TextBox x:Name="ZoneWidth" Style="{StaticResource PixelBox}" Tag="w" AutomationProperties.Name="{l:Tr Zone.Width}" KeyDown="ZonePixels_KeyDown" LostKeyboardFocus="ZonePixels_Commit" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Zone.Height}" Margin="2,0,0,2" />
+                                        <ui:TextBox x:Name="ZoneHeight" Style="{StaticResource PixelBox}" Tag="h" AutomationProperties.Name="{l:Tr Zone.Height}" KeyDown="ZonePixels_KeyDown" LostKeyboardFocus="ZonePixels_Commit" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon TableBottomRow24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Zone.Taskbar}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Zone.TaskbarText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ComboBox x:Name="ZoneTaskbarChoice" MinWidth="200" SelectionChanged="ZoneTaskbar_Changed" AutomationProperties.Name="{l:Tr Zone.Taskbar}">
+                                    <ComboBoxItem Content="{l:Tr Zone.TaskbarNone}" Tag="" />
+                                    <ComboBoxItem Content="{l:Tr Zone.TaskbarBottom}" Tag="onder" />
+                                    <ComboBoxItem Content="{l:Tr Zone.TaskbarTop}" Tag="boven" />
+                                </ComboBox>
+                            </ui:CardControl>
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Layouts.ForThis}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Desktop24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Layouts.WindowsTaskbar}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Layouts.WindowsTaskbarText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ComboBox x:Name="WindowsTaskbarMode" MinWidth="200" SelectionChanged="WindowsTaskbarMode_Changed" AutomationProperties.Name="{l:Tr Layouts.WindowsTaskbar}">
+                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarShow}" Tag="normaal" />
+                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarAutoHide}" Tag="automatischVerbergen" />
+                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarHide}" Tag="verbergen" />
+                                </ComboBox>
+                            </ui:CardControl>
+                        </StackPanel>
+
+                        <!-- Scherm -->
+                        <StackPanel x:Name="PageMonitor" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Monitor}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Monitor.Intro}" />
+                            <Border Style="{StaticResource Panel}">
+                                <StackPanel x:Name="MonitorList" />
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Uiterlijk -->
+                        <StackPanel x:Name="PageLook" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Look}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Look.Intro}" />
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Look.Divider}" Margin="0,0,0,8" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon LineStyle24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Look.ShowDivider}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Look.ShowDividerText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="DividerOn" Click="Any_Changed" AutomationProperties.Name="{l:Tr Look.ShowDivider}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon AutoFitWidth24}">
+                                <ui:CardControl.Header>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Look.Thickness}" VerticalAlignment="Center" />
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <Slider x:Name="DividerThickness" Width="220" Minimum="1" Maximum="20" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Slider_Changed" AutomationProperties.Name="{l:Tr Look.Thickness}" />
+                                    <TextBlock x:Name="DividerThicknessText" Style="{StaticResource ValueLabel}" />
+                                </StackPanel>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Color24}">
+                                <ui:CardControl.Header>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Look.Color}" VerticalAlignment="Center" />
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel x:Name="Swatches" Orientation="Horizontal" VerticalAlignment="Center" />
+                                    <ui:TextBox x:Name="DividerColor" Width="110" Margin="10,0,0,0" TextChanged="DividerColor_Changed" AutomationProperties.Name="{l:Tr Look.Color}" />
+                                </StackPanel>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Blur24}">
+                                <ui:CardControl.Header>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Look.Opacity}" VerticalAlignment="Center" />
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <Slider x:Name="DividerOpacity" Width="220" Minimum="10" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="5" ValueChanged="Slider_Changed" AutomationProperties.Name="{l:Tr Look.Opacity}" />
+                                    <TextBlock x:Name="DividerOpacityText" Style="{StaticResource ValueLabel}" />
+                                </StackPanel>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ArrowMaximize24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Look.HideFullscreen}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Look.HideFullscreenText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="HideForFullscreen" Click="Any_Changed" AutomationProperties.Name="{l:Tr Look.HideFullscreen}" />
+                            </ui:CardControl>
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Look.Space}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon AlignSpaceEvenlyHorizontal24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Look.Gap}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Look.GapText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <Slider x:Name="ZoneGap" Width="220" Minimum="0" Maximum="60" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Slider_Changed" AutomationProperties.Name="{l:Tr Look.Gap}" />
+                                    <TextBlock x:Name="ZoneGapText" Style="{StaticResource ValueLabel}" />
+                                </StackPanel>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon BorderOutside24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Look.Margin}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Look.MarginText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <Slider x:Name="EdgeSpace" Width="220" Minimum="0" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Slider_Changed" AutomationProperties.Name="{l:Tr Look.Margin}" />
+                                    <TextBlock x:Name="EdgeSpaceText" Style="{StaticResource ValueLabel}" />
+                                </StackPanel>
+                            </ui:CardControl>
+                        </StackPanel>
+
+                        <!-- Taakbalken -->
+                        <StackPanel x:Name="PageTaskbars" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Taskbars}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Bars.Intro}" />
+
+                            <Border CornerRadius="8" ClipToBounds="True" Height="132">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#7AA7E6" Offset="0" />
+                                        <GradientStop Color="#3E64B8" Offset="0.55" />
+                                        <GradientStop Color="#27407E" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <TextBlock Text="{l:Tr Bars.Preview}" Foreground="#E6FFFFFF" Margin="16,12,0,0" FontSize="12" />
+                                    <Border x:Name="BarPreviewHost" VerticalAlignment="Bottom" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Bars.Style}" />
+                            <WrapPanel x:Name="StyleChoices" />
+                            <TextBlock Style="{StaticResource CardText}" Margin="2,2,0,0" Text="{l:Tr Bars.StyleText}" />
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Bars.Parts}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Grid24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Start}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.StartText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarStart" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Start}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Search24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Search}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.SearchText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <ComboBox x:Name="BarSearchKind" MinWidth="150" Margin="0,0,16,0" SelectionChanged="Combo_Changed" AutomationProperties.Name="{l:Tr Bars.SearchKind}">
+                                        <ComboBoxItem Content="{l:Tr Bars.SearchBox}" Tag="vak" />
+                                        <ComboBoxItem Content="{l:Tr Bars.SearchIcon}" Tag="pictogram" />
+                                    </ComboBox>
+                                    <ui:ToggleSwitch x:Name="BarSearch" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Search}" />
+                                </StackPanel>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon WindowMultiple20}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.TaskView}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.TaskViewText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarTaskView" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.TaskView}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Pin24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Pinned}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.PinnedText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarPinned" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Pinned}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon TextAddT24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Titles}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.TitlesText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarTitles" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Titles}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Image24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Previews}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.PreviewsText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarPreviews" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Previews}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Wifi124}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.SystemIcons}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.SystemIconsText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarSystemIcons" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.SystemIcons}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Clock24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Clock}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.ClockText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarClock" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Clock}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon CalendarLtr24}">
+                                <ui:CardControl.Header>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Date}" VerticalAlignment="Center" />
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarDate" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Date}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon DesktopArrowRight24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Desktop}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.DesktopText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarDesktop" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Desktop}" />
+                            </ui:CardControl>
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Bars.Look}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon AlignCenterHorizontal24}">
+                                <ui:CardControl.Header>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Alignment}" VerticalAlignment="Center" />
+                                </ui:CardControl.Header>
+                                <ComboBox x:Name="BarAlignment" MinWidth="160" SelectionChanged="Combo_Changed" AutomationProperties.Name="{l:Tr Bars.Alignment}">
+                                    <ComboBoxItem Content="{l:Tr Bars.Center}" Tag="midden" />
+                                    <ComboBoxItem Content="{l:Tr Bars.Left}" Tag="links" />
+                                </ComboBox>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ArrowMaximizeVertical24}">
+                                <ui:CardControl.Header>
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Height}" VerticalAlignment="Center" />
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <Slider x:Name="TaskbarHeight" Width="220" Minimum="28" Maximum="72" IsSnapToTickEnabled="True" TickFrequency="2" ValueChanged="Slider_Changed" AutomationProperties.Name="{l:Tr Bars.Height}" />
+                                    <TextBlock x:Name="TaskbarHeightText" Style="{StaticResource ValueLabel}" />
+                                </StackPanel>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Blur24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Translucent}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Bars.TranslucentText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="BarTranslucent" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Translucent}" />
+                            </ui:CardControl>
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Bars.Where}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Board24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.InLayout}" />
+                                        <TextBlock x:Name="TaskbarSummary" Style="{StaticResource CardText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:Button Content="{l:Tr Bars.ToLayouts}" Click="GoToLayouts_Click" />
+                            </ui:CardControl>
+                        </StackPanel>
+
+                        <!-- Vensters -->
+                        <StackPanel x:Name="PageBehaviour" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Windows}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Windows.Intro}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon WindowNew24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Windows.AtCursor}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Windows.AtCursorText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="NewWindowsAtCursor" Click="Any_Changed" AutomationProperties.Name="{l:Tr Windows.AtCursor}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ArrowMove24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Windows.DragRestore}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Windows.DragRestoreText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="DragRestore" Click="Any_Changed" AutomationProperties.Name="{l:Tr Windows.DragRestore}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Flash24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Windows.Flicker}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Windows.FlickerText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="SuppressAnimation" Click="Any_Changed" AutomationProperties.Name="{l:Tr Windows.Flicker}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ShieldCheckmark24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Windows.Admin}" />
+                                        <TextBlock x:Name="AdminText" Style="{StaticResource CardText}" Text="{l:Tr Windows.AdminText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="AdminSwitch" Click="Admin_Click" AutomationProperties.Name="{l:Tr Windows.Admin}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Pause24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Windows.Pause}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Windows.PauseText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="PausedSwitch" Click="Paused_Click" AutomationProperties.Name="{l:Tr Windows.Pause}" />
+                            </ui:CardControl>
+                        </StackPanel>
+
+                        <!-- Sneltoetsen -->
+                        <StackPanel x:Name="PageKeys" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Keys}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Keys.Intro}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ArrowSwap24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Keys.Arrows}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Keys.ArrowsText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="KeysArrows" Click="Any_Changed" AutomationProperties.Name="{l:Tr Keys.Arrows}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ArrowMaximizeVertical24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Keys.Vertical}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr Keys.VerticalText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="KeysVertical" Click="Any_Changed" AutomationProperties.Name="{l:Tr Keys.Vertical}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Board24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Keys.Layouts}" />
+                                        <TextBlock x:Name="LayoutKeysText" Style="{StaticResource CardText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="KeysLayouts" Click="Any_Changed" AutomationProperties.Name="{l:Tr Keys.Layouts}" />
+                            </ui:CardControl>
+
+                            <TextBlock Style="{StaticResource Section}" Text="{l:Tr Keys.Always}" />
+                            <Border Style="{StaticResource Panel}">
+                                <Grid x:Name="FixedKeys">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" MinWidth="200" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Uitzonderingen -->
+                        <StackPanel x:Name="PageApps" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Exclusions}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Apps.Intro}" />
+                            <Border Style="{StaticResource Panel}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="AppPicker" IsEditable="True" Grid.Column="0" DropDownOpened="AppPicker_DropDownOpened"
+                                                  AutomationProperties.Name="{l:Tr Apps.Hint}" ToolTip="{l:Tr Apps.Hint}" />
+                                        <TextBlock x:Name="AppHint" Grid.Column="0" Margin="13,0,40,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{l:Tr Apps.Hint}" />
+                                        <ui:Button Grid.Column="1" Content="{l:Tr Apps.Add}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary" Margin="8,0,0,0" Click="AddExclusion_Click" />
+                                    </Grid>
+                                    <TextBlock x:Name="NoExclusions" Style="{StaticResource CardText}" Text="{l:Tr Apps.None}" Margin="2,4,0,4" />
+                                    <StackPanel x:Name="ExclusionList" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Algemeen -->
+                        <StackPanel x:Name="PageGeneral" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.General}" />
+                            <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr General.Intro}" />
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon LocalLanguage24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="Taal / Language" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr General.LanguageText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ComboBox x:Name="LanguageChoice" MinWidth="200" SelectionChanged="Language_Changed" AutomationProperties.Name="Taal / Language">
+                                    <ComboBoxItem Content="{l:Tr General.LanguageAuto}" Tag="automatisch" />
+                                    <ComboBoxItem Content="Nederlands" Tag="nl" />
+                                    <ComboBoxItem Content="English" Tag="en" />
+                                </ComboBox>
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Power24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr General.Autostart}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr General.AutostartText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:ToggleSwitch x:Name="AutostartSwitch" Click="Autostart_Click" AutomationProperties.Name="{l:Tr General.Autostart}" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Rocket24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr General.Wizard}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr General.WizardText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:Button Content="{l:Tr General.Open}" Click="Wizard_Click" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon DocumentEdit24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr General.File}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr General.FileText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:Button Content="{l:Tr General.Open}" Click="SettingsFile_Click" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon Folder24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr General.Log}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr General.LogText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:Button Content="{l:Tr General.OpenFolder}" Click="Logs_Click" />
+                            </ui:CardControl>
+                            <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ArrowReset24}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr General.Reset}" />
+                                        <TextBlock Style="{StaticResource CardText}" Text="{l:Tr General.ResetText}" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <ui:Button x:Name="ResetButton" Content="{l:Tr General.ResetButton}" Click="Reset_Click" />
+                            </ui:CardControl>
+                            <TextBlock x:Name="VersionText" Style="{StaticResource CardText}" Margin="4,16,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

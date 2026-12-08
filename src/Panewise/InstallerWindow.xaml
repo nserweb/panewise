@@ -1,0 +1,56 @@
+<ui:FluentWindow x:Class="Panewise.InstallerWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:l="clr-namespace:Panewise"
+                 Title="{l:Tr Install.Title}"
+                 Width="560" SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <StackPanel>
+        <ui:TitleBar Title="{l:Tr Install.Title}" ShowMaximize="False" ShowMinimize="False" />
+
+        <StackPanel Margin="36,8,36,28">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <Image Source="pack://application:,,,/Assets/panewise.png" Width="64" Height="64" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Panewise" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock x:Name="VersionText" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="{l:Tr Install.Tagline}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <TextBlock Text="{l:Tr Install.Intro}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,20" />
+
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="18,14">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Install.Options}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <CheckBox x:Name="AutostartBox" Content="{l:Tr Install.Autostart}" IsChecked="True" Margin="0,0,0,4" />
+                    <CheckBox x:Name="DesktopBox" Content="{l:Tr Install.Desktop}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="LocationText" TextWrapping="Wrap" FontSize="12" Margin="0,12,0,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="ExistingText" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" Visibility="Collapsed"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"
+                       Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+
+            <Grid Margin="0,24,0,0">
+                <StackPanel x:Name="BusyPanel" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" />
+                    <TextBlock Text="{l:Tr Install.Busy}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ui:Button x:Name="CancelButton" Content="{l:Tr Install.Cancel}" MinWidth="110" Click="Cancel_Click" />
+                    <ui:Button x:Name="InstallButton" Content="{l:Tr Install.Install}" Appearance="Primary" MinWidth="130" Margin="8,0,0,0" Click="Install_Click" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </StackPanel>
+</ui:FluentWindow>
