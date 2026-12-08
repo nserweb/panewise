@@ -13,11 +13,11 @@ namespace Panewise;
 
 public partial class App : Application
 {
-    const string MutexName = @"Local\panewise-een-exemplaar";
-    const string OpenSettingsEventName = @"Local\panewise-instellingen-openen";
-    const string ExitEventName = @"Local\panewise-afsluiten";
-    /// <summary>Bestaat zolang een exemplaar zichzelf opnieuw start (met of zonder beheerdersrechten); het nieuwe wacht dan.</summary>
-    const string RestartEventName = @"Local\panewise-herstart";
+    const string MutexName = @"Local\panewise-single-instance";
+    const string OpenSettingsEventName = @"Local\panewise-open-settings";
+    public const string ExitEventName = @"Local\panewise-exit";
+    /// <summary>Exists while an instance restarts itself (with or without administrator rights); the new one then waits.</summary>
+    const string RestartEventName = @"Local\panewise-restart";
 
     Mutex? singleInstance;
     bool ownsMutex;
@@ -40,9 +40,9 @@ public partial class App : Application
     public bool Paused => paused;
     public EngineLayout CurrentLayout => currentLayout;
 
-    /// <summary>Instellingen zijn gewijzigd. De bron is het venster dat ze wijzigde, of null (bestand, menu, sneltoets).</summary>
+    /// <summary>Settings changed. The source is the window that changed them, or null (file, menu, shortcut).</summary>
     public event Action<AppSettings, object?>? SettingsChanged;
-    /// <summary>Status gewijzigd (actief, gepauzeerd, ander scherm).</summary>
+    /// <summary>State changed (active, paused, other monitor).</summary>
     public event Action? StateChanged;
 
     public string StatusLine => paused ? Text.Get("Status.Paused")
@@ -53,7 +53,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Installeren en verwijderen (Panewise-Setup-….exe, of Windows-instellingen › Apps).
+        // Install and uninstall (Panewise-Setup-….exe, or Windows Settings › Apps).
         if (e.Args.Contains("--uninstall"))
         {
             Installer.Uninstall(quiet: e.Args.Contains("--quiet"));
@@ -69,16 +69,17 @@ public partial class App : Application
         }
 
         string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Panewise");
-        bool exitRequest = e.Args.Contains("--afsluiten");
-        // --instellingenmap <map>: voor testen met aparte instellingen, zonder de echte te raken.
-        int dirArg = Array.IndexOf(e.Args, "--instellingenmap");
+        // The Dutch names of the options from before 0.2 still work.
+        bool exitRequest = HasOption(e.Args, "--quit", "--afsluiten");
+        // --settings-dir <folder>: for testing with separate settings, without touching the real ones.
+        int dirArg = Math.Max(Array.IndexOf(e.Args, "--settings-dir"), Array.IndexOf(e.Args, "--instellingenmap"));
         settingsDirArg = dirArg >= 0 && dirArg + 1 < e.Args.Length ? e.Args[dirArg + 1] : null;
 
         singleInstance = NamedObjects.Mutex(MutexName, out ownsMutex);
         if (exitRequest)
         {
-            // --afsluiten: een draaiend exemplaar netjes laten stoppen (taakbalk wordt hersteld).
-            // Draait er niets (bijvoorbeeld na een crash), dan zelf de Windows-taakbalk terugzetten.
+            // --quit: ask a running instance to stop cleanly (the taskbar is restored).
+            // If nothing is running (for example after a crash), restore the Windows taskbar ourselves.
             using (var signal = NamedObjects.Event(ExitEventName, false, out bool listening))
             {
                 if (listening) signal?.Set();
@@ -90,13 +91,13 @@ public partial class App : Application
         }
         if (!ownsMutex && NamedObjects.Exists(RestartEventName) && singleInstance is not null)
         {
-            // Het vorige exemplaar start ons opnieuw (bijvoorbeeld met beheerdersrechten): wachten tot het weg is.
+            // The previous instance is restarting us (for example with administrator rights): wait until it is gone.
             try { ownsMutex = singleInstance.WaitOne(TimeSpan.FromSeconds(20)); }
             catch (AbandonedMutexException) { ownsMutex = true; }
         }
         if (!ownsMutex)
         {
-            // Draait al: vraag het andere exemplaar om de instellingen te openen.
+            // Already running: ask the other instance to open its settings.
             using (var signal = NamedObjects.Event(OpenSettingsEventName, false, out bool listening))
             {
                 if (listening) signal?.Set();
@@ -108,16 +109,16 @@ public partial class App : Application
         }
 
         Log.Init(Path.Combine(dataDir, "logs"), "app");
-        Log.Write($"Panewise {typeof(App).Assembly.GetName().Version} gestart{(Native.IsElevated ? " met beheerdersrechten" : "")}.");
+        Log.Write($"Panewise {typeof(App).Assembly.GetName().Version} started{(Native.IsElevated ? " with administrator rights" : "")}.");
 
-        // Taakbalk eerst herstellen, voor het geval de vorige keer niet netjes werd afgesloten.
+        // Restore the taskbar first, in case the previous run didn't exit cleanly.
         shellTaskbar = new ShellTaskbar(dataDir);
         shellTaskbar.Restore();
 
-        DispatcherUnhandledException += (_, args) => { Log.Write("Onverwachte fout: " + args.Exception); args.Handled = true; };
+        DispatcherUnhandledException += (_, args) => { Log.Write("Unexpected error: " + args.Exception); args.Handled = true; };
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
-            Log.Write("Onverwachte fout: " + args.ExceptionObject);
+            Log.Write("Unexpected error: " + args.ExceptionObject);
             try { shellTaskbar?.Restore(); } catch { }
         };
 
@@ -127,11 +128,11 @@ public partial class App : Application
         var settings = store.Load(out string? loadError);
         Text.SetLanguage(settings.Language);
 
-        // Beheerdersmodus: zonder rechten gestart (bijvoorbeeld bij aanmelden), dan één keer opnieuw starten met rechten.
-        if (settings.RunAsAdministrator && !Native.IsElevated && !e.Args.Contains("--zonder-rechten"))
+        // Administrator mode: started without rights (for example at sign-in), so restart once with rights.
+        if (settings.RunAsAdministrator && !Native.IsElevated && !HasOption(e.Args, "--no-admin", "--zonder-rechten"))
         {
             if (Relaunch(elevated: true)) { ReleaseInstance(); Shutdown(); return; }
-            Log.Write("Beheerdersrechten geweigerd; verder zonder.");
+            Log.Write("Administrator rights declined; continuing without.");
         }
 
         divider = new DividerOverlay();
@@ -164,20 +165,20 @@ public partial class App : Application
         tray = new TrayIcon(this);
         if (loadError is not null)
         {
-            Log.Write("Instellingen niet gelezen: " + loadError);
+            Log.Write("Settings not read: " + loadError);
             tray.ShowWarning(loadError + " " + Text.Get("App.DefaultsUsed"));
         }
         if (settings.RunAsAdministrator && Native.IsElevated && Autostart.IsEnabled && !Autostart.TaskEnabled)
         {
-            // Starten met Windows omzetten naar een taak met hoogste bevoegdheden, zodat er geen vraag komt bij aanmelden.
+            // Switch starting with Windows to a task with highest privileges, so there is no prompt at sign-in.
             try { Autostart.Set(true, elevated: true); }
-            catch (Exception ex) { Log.Write("Geplande taak niet gemaakt: " + ex.Message); }
+            catch (Exception ex) { Log.Write("Scheduled task not created: " + ex.Message); }
         }
 
         store.Changed += s => Dispatcher.BeginInvoke(() => Apply(s, save: false, source: null));
         store.Error += message =>
         {
-            Log.Write("Instellingen niet overgenomen: " + message);
+            Log.Write("Settings not applied: " + message);
             Dispatcher.BeginInvoke(() => tray?.ShowWarning(message));
         };
         store.Watch();
@@ -207,7 +208,7 @@ public partial class App : Application
             {
                 try { while (signal.WaitOne()) Dispatcher.BeginInvoke(() => ShowSettings()); }
                 catch (ObjectDisposedException) { }
-            }) { IsBackground = true, Name = "Tweede start" }.Start();
+            }) { IsBackground = true, Name = "Second start" }.Start();
         }
         exitSignal = NamedObjects.Event(ExitEventName, false, out _);
         if (exitSignal is not null)
@@ -217,12 +218,15 @@ public partial class App : Application
             {
                 try { if (signal.WaitOne()) Dispatcher.BeginInvoke(ExitApp); }
                 catch (ObjectDisposedException) { }
-            }) { IsBackground = true, Name = "Afsluiten op verzoek" }.Start();
+            }) { IsBackground = true, Name = "Quit on request" }.Start();
         }
 
         if (settings.FirstRunCompleted) StartEngine();
         else ShowSetup(firstRun: true);
     }
+
+    static bool HasOption(string[] args, params string[] names) =>
+        args.Any(a => names.Contains(a, StringComparer.OrdinalIgnoreCase));
 
     void ReleaseInstance()
     {
@@ -247,7 +251,7 @@ public partial class App : Application
         tray?.Dispose();
         store?.Dispose();
         ReleaseInstance();
-        if (engine is not null) Log.Write("Panewise afgesloten.");
+        if (engine is not null) Log.Write("Panewise closed.");
         base.OnExit(e);
     }
 
@@ -261,7 +265,7 @@ public partial class App : Application
 
     void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
-        // Werkgebied gewijzigd (bijvoorbeeld de taakbalk automatisch verbergen) of licht/donker thema.
+        // Work area changed (for example taskbar auto-hide) or light/dark theme.
         if (e.Category is UserPreferenceCategory.Desktop or UserPreferenceCategory.General) OnDisplaySettingsChanged(sender, e);
     }
 
@@ -287,7 +291,7 @@ public partial class App : Application
         tray?.Refresh();
         SettingsChanged?.Invoke(s, source);
         StateChanged?.Invoke();
-        // Taal gewijzigd in het bestand (niet in het venster zelf): het open instellingenvenster in de nieuwe taal.
+        // Language changed in the file (not in the window itself): reopen the settings window in the new language.
         if (languageChanged && openSettings is { } window && !ReferenceEquals(source, window))
             Dispatcher.BeginInvoke(() => { if (openSettings == window) ReopenSettingsForLanguage(window); });
     }
@@ -307,10 +311,10 @@ public partial class App : Application
         tray = new TrayIcon(this);
     }
 
-    /// <summary>Nieuwe instellingen opslaan en direct toepassen.</summary>
+    /// <summary>Save new settings and apply them immediately.</summary>
     public void UpdateSettings(AppSettings s, object? source) => Apply(s, save: true, source);
 
-    /// <summary>Na het kiezen van een andere taal: het instellingenvenster opnieuw openen op dezelfde pagina.</summary>
+    /// <summary>After choosing another language: reopen the settings window on the same page.</summary>
     public void ReopenSettingsForLanguage(SettingsWindow window)
     {
         string page = window.CurrentPage;
@@ -341,12 +345,12 @@ public partial class App : Application
         else shellTaskbar!.Restore();
     }
 
-    // ---------------------------------------------------------------- beheerdersrechten
+    // ---------------------------------------------------------------- administrator rights
 
     /// <summary>
-    /// Zet de beheerdersmodus aan of uit. Windows laat apps met beheerdersrechten (zoals Taakbeheer) alleen verplaatsen
-    /// door een programma met dezelfde rechten. Panewise start daarvoor opnieuw. False als het niet lukte
-    /// (bijvoorbeeld als de vraag van Windows werd geweigerd).
+    /// Turns administrator mode on or off. Windows only lets a program with the same rights move apps with administrator
+    /// rights (such as Task Manager), so Panewise restarts. False if that failed
+    /// (for example when the Windows prompt was declined).
     /// </summary>
     public bool SetRunAsAdministrator(bool enabled)
     {
@@ -363,8 +367,8 @@ public partial class App : Application
         }
         if (!enabled && autostart)
         {
-            // Terug naar gewoon starten met Windows; de geplande taak kan alleen nu (met rechten) weg.
-            try { Autostart.Set(true, elevated: false); } catch (Exception ex) { Log.Write("Starten met Windows niet omgezet: " + ex.Message); }
+            // Back to a normal start with Windows; the scheduled task can only be removed now (with rights).
+            try { Autostart.Set(true, elevated: false); } catch (Exception ex) { Log.Write("Start with Windows not switched: " + ex.Message); }
         }
         if (!Relaunch(enabled))
         {
@@ -377,7 +381,7 @@ public partial class App : Application
         return true;
     }
 
-    /// <summary>Start een nieuw exemplaar met of zonder beheerdersrechten; dat wacht tot dit exemplaar is afgesloten.</summary>
+    /// <summary>Starts a new instance with or without administrator rights; it waits until this instance has exited.</summary>
     bool Relaunch(bool elevated)
     {
         restartMarker ??= NamedObjects.Event(RestartEventName, true, out _);
@@ -386,27 +390,27 @@ public partial class App : Application
             string path = Environment.ProcessPath!;
             if (elevated)
             {
-                string args = settingsDirArg is null ? "" : $"--instellingenmap \"{settingsDirArg}\"";
+                string args = settingsDirArg is null ? "" : $"--settings-dir \"{settingsDirArg}\"";
                 Process.Start(new ProcessStartInfo(path, args) { UseShellExecute = true, Verb = "runas" });
             }
             else
             {
-                // Via Verkenner start een programma weer met gewone rechten.
+                // Started through Explorer, a program runs with normal rights again.
                 Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = false });
             }
-            Log.Write(elevated ? "Opnieuw gestart met beheerdersrechten." : "Opnieuw gestart zonder beheerdersrechten.");
+            Log.Write(elevated ? "Restarted with administrator rights." : "Restarted without administrator rights.");
             return true;
         }
         catch (Win32Exception ex)
         {
-            Log.Write("Opnieuw starten mislukt: " + ex.NativeErrorCode);
+            Log.Write("Restart failed: " + ex.NativeErrorCode);
             restartMarker?.Dispose();
             restartMarker = null;
             return false;
         }
     }
 
-    // ---------------------------------------------------------------- acties vanuit menu en vensters
+    // ---------------------------------------------------------------- actions from the menu and windows
 
     public void SetActiveLayout(string name, bool flash)
     {
@@ -418,20 +422,20 @@ public partial class App : Application
 
     public void FlashActiveLayout()
     {
-        // Even wachten tot de engine de nieuwe indeling heeft berekend.
+        // Wait a moment until the engine has computed the new layout.
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         timer.Tick += (_, _) => { timer.Stop(); ZoneFlash.Show(currentLayout, Settings.GetActiveLayout().Name); };
         timer.Start();
     }
 
-    /// <summary>Laat een (nog niet actieve) indeling op het echte scherm zien.</summary>
+    /// <summary>Shows a (not yet active) layout on the real screen.</summary>
     public void PreviewLayout(ZoneLayout layout, AppSettings s)
     {
         var all = Monitors.GetAll();
         var monitor = Monitors.Select(all, s.Monitor) ?? Monitors.Largest(all);
         if (monitor is null) return;
         var result = Panewise.Core.Geometry.Compute(EngineOptions.AreaFor(monitor, layout), layout, s.Gap, s.Margin, s.Taskbars.Height);
-        ZoneFlash.Show(new EngineLayout(true, "voorbeeld", monitor, result.WindowRects, result, layout), layout.Name, 2.2);
+        ZoneFlash.Show(new EngineLayout(true, "preview", monitor, result.WindowRects, result, layout), layout.Name, 2.2);
     }
 
     public void SetDivider(bool enabled)
@@ -445,7 +449,7 @@ public partial class App : Application
     {
         if (paused == value) return;
         paused = value;
-        Log.Write(value ? "Gepauzeerd." : "Hervat.");
+        Log.Write(value ? "Paused." : "Resumed.");
         if (engineStarted) engine!.Apply(EngineOptions.From(Settings, paused));
         tray?.Refresh();
         StateChanged?.Invoke();
@@ -479,7 +483,7 @@ public partial class App : Application
         openSetup = window;
         try { window.ShowDialog(); }
         finally { openSetup = null; }
-        if (exiting) return; // afgesloten terwijl de wizard openstond
+        if (exiting) return; // quit while the wizard was open
 
         var result = window.Result;
         var s = Settings.Clone();

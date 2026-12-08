@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Panewise.Core</RootNamespace>
-    <!-- DllImport is hier bewust gekozen: de koppelingen komen uit de geteste proef (fase 0). -->
+    <!-- DllImport on purpose: the bindings come from the tested phase 0 prototype. -->
     <NoWarn>$(NoWarn);SYSLIB1054</NoWarn>
   </PropertyGroup>
 

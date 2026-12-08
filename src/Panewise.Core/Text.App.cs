@@ -4,7 +4,7 @@ public static partial class Text
 {
     static void AppTexts()
     {
-        // Navigatie en algemeen
+        // Navigation and general
         Add("Nav.Layouts", "Indelingen", "Layouts");
         Add("Nav.Monitor", "Scherm", "Screen");
         Add("Nav.Look", "Uiterlijk", "Appearance");
@@ -16,7 +16,7 @@ public static partial class Text
         Add("Settings.NotSaved", "Nog niet opgeslagen", "Not saved yet");
         Add("Settings.KeepPrevious", "De vorige instellingen blijven actief tot dit is opgelost.", "The previous settings stay active until this is fixed.");
 
-        // Indelingen
+        // Layouts
         Add("Layouts.Intro",
             "Stel je scherm samen uit zoveel virtuele schermen als je wilt. Klik op + om een scherm toe te voegen, sleep het naar zijn plek en trek aan de randen of hoeken om de grootte te veranderen. Wijzigingen werken meteen.",
             "Build your screen from as many virtual screens as you like. Click + to add a screen, drag it into place and pull its edges or corners to resize it. Changes apply right away.");
@@ -65,7 +65,7 @@ public static partial class Text
         Add("Editor.TaskbarBottom", "Eigen taakbalk onderin", "Own taskbar at the bottom");
         Add("Editor.TaskbarTop", "Eigen taakbalk bovenin", "Own taskbar at the top");
 
-        // Gekozen scherm
+        // Chosen screen
         Add("Zone.Title", "Gekozen scherm", "Selected screen");
         Add("Zone.TitleNumber", "Gekozen scherm: nummer {0}", "Selected screen: number {0}");
         Add("Zone.Position", "Plek en grootte", "Position and size");
@@ -81,13 +81,13 @@ public static partial class Text
         Add("Zone.TaskbarBottom", "Onderin", "At the bottom");
         Add("Zone.TaskbarTop", "Bovenin", "At the top");
 
-        // Scherm
+        // Screen
         Add("Monitor.Intro",
             "Welk scherm wordt verdeeld? Andere schermen blijven gewoon zoals ze zijn. Is het gekozen scherm niet aangesloten, dan doet Panewise niets tot het terug is.",
             "Which screen is divided? Other screens stay as they are. If the chosen screen is not connected, Panewise does nothing until it is back.");
         Add("Monitor.Missing", "Het gekozen scherm ({0} × {1}) is nu niet aangesloten.", "The chosen screen ({0} × {1}) is not connected right now.");
 
-        // Uiterlijk
+        // Appearance
         Add("Look.Intro", "Een dunne lijn tussen de virtuele schermen laat het lijken alsof er echte monitoren naast elkaar staan.",
             "A thin line between the virtual screens makes it look like real monitors side by side.");
         Add("Look.Divider", "Scheidingslijn", "Divider line");
@@ -106,7 +106,7 @@ public static partial class Text
         Add("Look.Margin", "Ruimte langs de rand", "Space along the edge");
         Add("Look.MarginText", "Afstand tussen de schermen en de rand van het echte scherm.", "Distance between the screens and the edge of the real screen.");
 
-        // Taakbalken
+        // Taskbars
         Add("Bars.Intro",
             "Elk virtueel scherm kan een eigen taakbalk krijgen, met alleen de vensters die daar staan. Kies een stijl en zet daarna elk onderdeel aan of uit. Welke schermen een taakbalk hebben, kies je per indeling.",
             "Every virtual screen can have its own taskbar, with only the windows that are on it. Pick a style, then switch each part on or off. Which screens have a taskbar is chosen per layout.");
@@ -160,7 +160,7 @@ public static partial class Text
         Add("Bars.WinHidden", "is verborgen", "is hidden");
         Add("Bars.WinVisible", "blijft zichtbaar", "stays visible");
 
-        // Vensters
+        // Windows
         Add("Windows.Intro", "Hoe vensters zich gedragen op het verdeelde scherm. Maximaliseren vult altijd alleen het eigen virtuele scherm, bij elke app.",
             "How windows behave on the divided screen. Maximising always fills only the window's own virtual screen, in every app.");
         Add("Windows.AtCursor", "Nieuwe vensters openen bij de muis", "Open new windows at the mouse");
@@ -181,7 +181,7 @@ public static partial class Text
         Add("Windows.PauseText", "Tijdelijk alles uit: vensters maximaliseren weer over het hele scherm. Na herstarten staat het weer aan.",
             "Temporarily turn everything off: windows maximise across the whole screen again. It is back on after a restart.");
 
-        // Sneltoetsen
+        // Shortcuts
         Add("Keys.Intro", "De Windows-toetsen werken met de virtuele schermen alsof het echte monitoren zijn. Zet een groep uit als je liever het gewone gedrag van Windows houdt.",
             "The Windows keys work with the virtual screens as if they were real monitors. Turn a group off if you prefer the regular Windows behaviour.");
         Add("Keys.Arrows", "Win + ← / →", "Win + ← / →");
@@ -203,7 +203,7 @@ public static partial class Text
         Add("Keys.DragAway", "Gemaximaliseerd venster wegslepen", "Drag a maximised window away");
         Add("Keys.DragAwayText", "Oude grootte terug, zoals bij een echte monitor", "Old size back, as on a real monitor");
 
-        // Uitzonderingen
+        // Exceptions
         Add("Apps.Intro",
             "Apps op deze lijst laat Panewise met rust: ze maximaliseren gewoon over het hele scherm en worden niet verplaatst. Handig voor bijvoorbeeld een videospeler of een tekenprogramma.",
             "Panewise leaves the apps on this list alone: they maximise across the whole screen and are not moved. Useful for a video player or a drawing program, for example.");
@@ -212,7 +212,7 @@ public static partial class Text
         Add("Apps.None", "Nog geen uitzonderingen.", "No exceptions yet.");
         Add("Apps.RemoveName", "{0} verwijderen", "Remove {0}");
 
-        // Algemeen
+        // General
         Add("General.Intro", "Taal, opstarten, bestanden en herstellen.", "Language, startup, files and reset.");
         Add("General.LanguageText", "De taal van Panewise. Automatisch volgt de taal van Windows.", "The language of Panewise. Automatic follows the Windows language.");
         Add("General.LanguageAuto", "Automatisch (taal van Windows)", "Automatic (Windows language)");
@@ -269,7 +269,7 @@ public static partial class Text
             "After Done, the settings open so you can build your own layout for the {0} × {1} screen. This is how it works:");
         Add("Setup.Summary", "Je scherm van {0} × {1} wordt verdeeld als {2}. Zo werkt het:", "Your {0} × {1} screen is divided as {2}. This is how it works:");
 
-        // Systeemvak
+        // System tray
         Add("Tray.Settings", "Instellingen…", "Settings…");
         Add("Tray.Layout", "Indeling", "Layout");
         Add("Tray.Divider", "Scheidingslijn tonen", "Show divider line");
@@ -279,7 +279,7 @@ public static partial class Text
         Add("Tray.Exit", "Afsluiten", "Quit");
         Add("Tray.EditLayouts", "Indelingen bewerken…", "Edit layouts…");
 
-        // Meldingen van de app
+        // App notifications
         Add("App.AlreadyRunning", "Panewise draait al. Je vindt het icoon in het systeemvak, rechtsonder bij de klok.",
             "Panewise is already running. You will find its icon in the notification area, at the bottom right near the clock.");
         Add("App.ElevatedSkipped", "{0} draait met beheerdersrechten en kan daarom niet worden verdeeld. Zet in Instellingen > Vensters \"Ook apps met beheerdersrechten\" aan.",
@@ -289,7 +289,7 @@ public static partial class Text
             "Panewise now uses 50/50 on your largest screen. Double-click this icon to set everything up.");
         Add("App.AutostartFailed", "Starten met Windows kon niet worden ingesteld: {0}", "Start with Windows could not be set: {0}");
 
-        // Eigen taakbalk
+        // Zone taskbar
         Add("Bar.Start", "Start", "Start");
         Add("Bar.Search", "Zoeken", "Search");
         Add("Bar.TaskView", "Taakweergave", "Task view");
@@ -309,7 +309,7 @@ public static partial class Text
         Add("Bar.Battery", "Batterij: {0}%", "Battery: {0}%");
         Add("Bar.BatteryCharging", "Batterij: {0}% (wordt opgeladen)", "Battery: {0}% (charging)");
 
-        // Installeren en verwijderen
+        // Install and uninstall
         Add("Install.Title", "Panewise installeren", "Install Panewise");
         Add("Install.Tagline", "Eén scherm. Zoveel monitoren als je wilt.", "One screen. As many monitors as you want.");
         Add("Install.Intro", "Panewise verdeelt je grote scherm in virtuele monitoren. Vensters maximaliseren in hun eigen deel, met een eigen taakbalk zoals in Windows 11.",

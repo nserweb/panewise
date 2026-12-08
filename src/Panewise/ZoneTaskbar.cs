@@ -13,8 +13,8 @@ using Panewise.Core;
 namespace Panewise;
 
 /// <summary>
-/// Het venster van een eigen taakbalk voor één virtueel scherm. Krijgt nooit de focus, net als de Windows-taakbalk,
-/// en is doorschijnend (acrylic) zoals in Windows 11 als dat aan staat.
+/// The window of a zone taskbar for one virtual monitor. Never gets focus, just like the Windows taskbar,
+/// and is translucent (acrylic) like in Windows 11 when that is on.
 /// </summary>
 sealed class ZoneTaskbar : Window
 {
@@ -36,7 +36,7 @@ sealed class ZoneTaskbar : Window
         ShowActivated = false;
         Topmost = true;
         Focusable = false;
-        Title = "Panewise taakbalk";
+        Title = "Panewise taskbar";
         Background = Brushes.Transparent;
         Content = view;
 
@@ -86,8 +86,8 @@ sealed class ZoneTaskbar : Window
 }
 
 /// <summary>
-/// Voorbeelden van vensters boven een taakbalkknop, met een live miniatuur van elk venster (via DWM), de titel en
-/// een sluitknop. Zonder voorbeelden alleen de titels. Krijgt geen focus.
+/// Window previews above a taskbar button, with a live thumbnail of each window (through DWM), the title and
+/// a close button. Without previews, only the titles. Never gets focus.
 /// </summary>
 sealed class ThumbnailPopup : Window, IDisposable
 {
@@ -117,7 +117,7 @@ sealed class ThumbnailPopup : Window, IDisposable
         Topmost = true;
         Focusable = false;
         SizeToContent = SizeToContent.WidthAndHeight;
-        Title = "Panewise voorbeeld";
+        Title = "Panewise preview";
         Background = Brushes.Transparent;
         Left = -32000;
         Top = -32000;
@@ -146,7 +146,7 @@ sealed class ThumbnailPopup : Window, IDisposable
         hover = new SolidColorBrush(isLight ? Color.FromArgb(0x0F, 0, 0, 0) : Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
     }
 
-    /// <summary>De vensters van een app tonen boven (of onder) de knop.</summary>
+    /// <summary>Shows an app's windows above (or below) the button.</summary>
     public void Open(BarItem item, FrameworkElement anchorElement, bool showAbove, bool thumbnails, bool isLight, bool fromClick)
     {
         Unregister();
@@ -164,7 +164,7 @@ sealed class ThumbnailPopup : Window, IDisposable
         ShowAndPlace();
     }
 
-    /// <summary>Alleen een naam, bijvoorbeeld van een vastgemaakte app die niet draait.</summary>
+    /// <summary>Just a name, for example of a pinned app that isn't running.</summary>
     public void OpenName(BarItem item, FrameworkElement anchorElement, bool showAbove, bool isLight)
     {
         Unregister();
@@ -282,7 +282,7 @@ sealed class ThumbnailPopup : Window, IDisposable
             int left = (int)Math.Round(p.X * sx + (aw - tw) / 2), top = (int)Math.Round(p.Y * sy + (ah - th) / 2);
             var props = new DWM_THUMBNAIL_PROPERTIES
             {
-                dwFlags = 0x1 | 0x8 | 0x10, // bestemming, zichtbaar, alleen client-gebied: nee
+                dwFlags = 0x1 | 0x8 | 0x10, // destination, visible, client area only: no
                 rcDestination = new RECT(left, top, left + tw, top + th),
                 fVisible = 1,
                 fSourceClientAreaOnly = 0,
@@ -299,7 +299,7 @@ sealed class ThumbnailPopup : Window, IDisposable
         pending.Clear();
     }
 
-    /// <summary>Verbergen (het venster blijft bestaan voor de volgende keer).</summary>
+    /// <summary>Hides (the window stays around for next time).</summary>
     public void Dismiss()
     {
         Unregister();
@@ -356,7 +356,7 @@ sealed class ThumbnailPopup : Window, IDisposable
     [DllImport("dwmapi.dll")] static extern int DwmQueryThumbnailSourceSize(IntPtr thumbnail, out SIZE size);
 }
 
-/// <summary>Beheert de eigen taakbalken: één per virtueel scherm dat er een heeft.</summary>
+/// <summary>Manages the zone taskbars: one per virtual monitor that has one.</summary>
 sealed class ZoneTaskbarManager : IDisposable
 {
     readonly List<(int Zone, ZoneTaskbar Bar)> bars = new();
@@ -377,7 +377,7 @@ sealed class ZoneTaskbarManager : IDisposable
 
     public bool Any => bars.Count > 0;
 
-    /// <summary>Taakbalken passend maken bij de indeling; zonder actieve indeling verdwijnen ze.</summary>
+    /// <summary>Makes the taskbars match the layout; without an active layout they disappear.</summary>
     public void Update(EngineLayout layout, TaskbarSettings settings, bool visible)
     {
         var wanted = visible && layout.Active
@@ -413,7 +413,7 @@ sealed class ZoneTaskbarManager : IDisposable
         }
     }
 
-    /// <summary>Alle balken sluiten, zodat de volgende Update ze opnieuw opbouwt (bijvoorbeeld in een andere taal).</summary>
+    /// <summary>Closes all bars, so the next Update rebuilds them (for example in another language).</summary>
     public void Rebuild()
     {
         foreach (var (_, bar) in bars) bar.Close();

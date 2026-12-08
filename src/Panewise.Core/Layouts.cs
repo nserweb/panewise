@@ -3,19 +3,19 @@ using System.Text.Json.Serialization;
 namespace Panewise.Core;
 
 /// <summary>
-/// Eén virtueel scherm in een indeling: een vrije rechthoek als deel van het scherm (0 tot 1),
-/// eventueel met een eigen taakbalk.
+/// One virtual monitor in a layout: a free rectangle as a fraction of the screen (0 to 1),
+/// optionally with its own taskbar.
 /// </summary>
 public sealed class FreeZone
 {
-    public const string TaskbarBottom = "onder", TaskbarTop = "boven";
+    public const string TaskbarBottom = "bottom", TaskbarTop = "top";
 
     [JsonPropertyName("x")] public double X { get; set; }
     [JsonPropertyName("y")] public double Y { get; set; }
-    [JsonPropertyName("breedte")] public double Width { get; set; } = 1;
-    [JsonPropertyName("hoogte")] public double Height { get; set; } = 1;
-    /// <summary>"onder", "boven" of null (geen eigen taakbalk).</summary>
-    [JsonPropertyName("taakbalk"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("width")] public double Width { get; set; } = 1;
+    [JsonPropertyName("height")] public double Height { get; set; } = 1;
+    /// <summary>"bottom", "top" or null (no taskbar of its own).</summary>
+    [JsonPropertyName("taskbar"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Taskbar { get; set; }
 
     [JsonIgnore] public double Right => X + Width;
@@ -26,7 +26,7 @@ public sealed class FreeZone
 
     public FreeZone Clone() => new() { X = X, Y = Y, Width = Width, Height = Height, Taskbar = Taskbar };
 
-    /// <summary>Zet de randen; breedte en hoogte volgen daaruit.</summary>
+    /// <summary>Sets the edges; width and height follow from them.</summary>
     public void SetEdges(double left, double top, double right, double bottom)
     {
         X = Round(left); Y = Round(top);
@@ -36,15 +36,15 @@ public sealed class FreeZone
     public static double Round(double v) => Math.Round(v, 4);
 }
 
-/// <summary>Een indeling met een naam: de vakken en wat de Windows-taakbalk doet.</summary>
+/// <summary>A named layout: its zones and what the Windows taskbar does.</summary>
 public sealed class ZoneLayout
 {
-    public const string TaskbarNormal = "normaal", TaskbarAutoHide = "automatischVerbergen", TaskbarHidden = "verbergen";
+    public const string TaskbarNormal = "normal", TaskbarAutoHide = "autoHide", TaskbarHidden = "hidden";
 
-    [JsonPropertyName("naam")] public string Name { get; set; } = "";
-    [JsonPropertyName("vakken")] public List<FreeZone> Zones { get; set; } = [FreeZone.Of(0, 0, 0.5, 1), FreeZone.Of(0.5, 0, 0.5, 1)];
-    /// <summary>Wat de Windows-taakbalk op het verdeelde scherm doet zolang deze indeling actief is.</summary>
-    [JsonPropertyName("windowsTaakbalk")] public string WindowsTaskbar { get; set; } = TaskbarNormal;
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("zones")] public List<FreeZone> Zones { get; set; } = [FreeZone.Of(0, 0, 0.5, 1), FreeZone.Of(0.5, 0, 0.5, 1)];
+    /// <summary>What the Windows taskbar on the split screen does while this layout is active.</summary>
+    [JsonPropertyName("windowsTaskbar")] public string WindowsTaskbar { get; set; } = TaskbarNormal;
 
     [JsonIgnore] public int ZoneCount => Zones.Count;
     [JsonIgnore] public bool UsesFullScreen => WindowsTaskbar != TaskbarNormal;
@@ -57,7 +57,7 @@ public sealed class ZoneLayout
 
 public static class LayoutTemplates
 {
-    /// <summary>Kolommen naast elkaar volgens verhoudingen, bijvoorbeeld (2, 1) voor 2/3 + 1/3.</summary>
+    /// <summary>Columns side by side by ratio, for example (2, 1) for 2/3 + 1/3.</summary>
     public static List<FreeZone> Columns(params double[] weights)
     {
         double total = weights.Sum(), x = 0;
@@ -71,7 +71,7 @@ public static class LayoutTemplates
         return list;
     }
 
-    /// <summary>Een raster van rijen en kolommen met gelijke vakken.</summary>
+    /// <summary>A grid of rows and columns with equal zones.</summary>
     public static List<FreeZone> Grid(int rows, int columns)
     {
         var list = new List<FreeZone>();
@@ -95,7 +95,7 @@ public static class LayoutTemplates
         ZoneLayout.Create("1/3 + 2/3", Columns(1, 2)),
     ];
 
-    /// <summary>Sjablonen voor een nieuwe indeling. De sleutel is de tekst in de vertaling.</summary>
+    /// <summary>Templates for a new layout. The key is the text key in the translations.</summary>
     public static readonly (string Key, Func<string, ZoneLayout> Create)[] All =
     [
         ("Template.One", n => ZoneLayout.Create(n, [FreeZone.Of(0, 0, 1, 1)])),
@@ -112,18 +112,18 @@ public static class LayoutTemplates
     static FreeZone WithTaskbar(this FreeZone z, string taskbar) { z.Taskbar = taskbar; return z; }
 }
 
-/// <summary>Bewerkingen voor de indelingseditor. Puur rekenwerk (in delen van het scherm), zodat het te testen is.</summary>
+/// <summary>Operations for the layout editor. Pure maths (in fractions of the screen), so it can be tested.</summary>
 public static class LayoutEditing
 {
     public const int MaxZones = 40;
-    /// <summary>Kleinste vak: 4% van de breedte of hoogte.</summary>
+    /// <summary>Smallest zone: 4% of the width or height.</summary>
     public const double MinSize = 0.04;
-    /// <summary>Randen die minder dan dit verschillen, gelden als dezelfde rand.</summary>
+    /// <summary>Edges that differ by less than this count as the same edge.</summary>
     public const double Same = 0.0015;
 
     /// <summary>
-    /// Een nieuw virtueel scherm. Is er een leeg stuk scherm, dan komt het daar; anders wordt het gekozen
-    /// (of grootste) vak in tweeën gedeeld langs de lange kant.
+    /// A new virtual monitor. If part of the screen is empty, it goes there; otherwise the selected
+    /// (or largest) zone is split in two along its long side.
     /// </summary>
     public static FreeZone Add(ZoneLayout layout, FreeZone? selected, double aspect)
     {
@@ -139,7 +139,7 @@ public static class LayoutEditing
         return Split(layout, target, sideBySide);
     }
 
-    /// <summary>Deelt een vak in tweeën: naast elkaar (true) of onder elkaar. Geeft het nieuwe vak terug.</summary>
+    /// <summary>Splits a zone in two: side by side (true) or stacked. Returns the new zone.</summary>
     public static FreeZone Split(ZoneLayout layout, FreeZone zone, bool sideBySide)
     {
         FreeZone added;
@@ -160,8 +160,8 @@ public static class LayoutEditing
     }
 
     /// <summary>
-    /// Verwijdert een vak. Een buurvak dat precies dezelfde hele zijde deelt, neemt de ruimte over.
-    /// Geeft het vak terug dat daarna gekozen kan worden.
+    /// Removes a zone. A neighbour that shares exactly the same whole side takes over the space.
+    /// Returns the zone to select afterwards.
     /// </summary>
     public static FreeZone? Remove(ZoneLayout layout, FreeZone zone)
     {
@@ -180,7 +180,7 @@ public static class LayoutEditing
         return layout.Zones[Math.Clamp(index - 1, 0, layout.Zones.Count - 1)];
     }
 
-    /// <summary>Paren vakken die over elkaar heen liggen (nummers vanaf 1).</summary>
+    /// <summary>Pairs of zones that overlap (numbered from 1).</summary>
     public static List<(int A, int B)> Overlaps(IReadOnlyList<FreeZone> zones)
     {
         var list = new List<(int, int)>();
@@ -195,7 +195,7 @@ public static class LayoutEditing
         return list;
     }
 
-    /// <summary>Het deel van het scherm dat door geen enkel vak wordt bedekt.</summary>
+    /// <summary>The fraction of the screen that no zone covers.</summary>
     public static double EmptyShare(IReadOnlyList<FreeZone> zones, int resolution = 100)
     {
         int empty = 0;
@@ -208,7 +208,7 @@ public static class LayoutEditing
         return empty / (double)(resolution * resolution);
     }
 
-    /// <summary>Grootste lege rechthoek op een raster (voor een nieuw vak). Null als alles bedekt is.</summary>
+    /// <summary>Largest empty rectangle on a grid (for a new zone). Null if everything is covered.</summary>
     public static FreeZone? LargestEmpty(IReadOnlyList<FreeZone> zones, int resolution)
     {
         var xs = Edges(zones.SelectMany(z => new[] { z.X, z.Right }), resolution);
@@ -239,8 +239,8 @@ public static class LayoutEditing
     }
 
     /// <summary>
-    /// Zet een waarde vast op het dichtstbijzijnde houvast (rand van een ander vak, schermrand of mooie verhouding)
-    /// als dat binnen de drempel ligt.
+    /// Snaps a value to the nearest anchor (edge of another zone, screen edge or a neat ratio)
+    /// if that is within the threshold.
     /// </summary>
     public static double Snap(double value, IEnumerable<double> anchors, double threshold)
     {
@@ -253,13 +253,13 @@ public static class LayoutEditing
         return best;
     }
 
-    /// <summary>Mooie verhoudingen om op vast te klikken.</summary>
+    /// <summary>Neat ratios to snap to.</summary>
     public static readonly double[] NiceFractions =
         [0, 1, 1 / 2.0, 1 / 3.0, 2 / 3.0, 1 / 4.0, 3 / 4.0, 1 / 5.0, 2 / 5.0, 3 / 5.0, 4 / 5.0, 1 / 6.0, 5 / 6.0];
 
     static bool Near(double a, double b) => Math.Abs(a - b) <= Same;
 
-    /// <summary>Meldingen over een indeling, in begrijpelijke taal. Leeg als alles klopt.</summary>
+    /// <summary>Problems with a layout, in plain language. Empty if everything is fine.</summary>
     public static List<string> Validate(ZoneLayout layout)
     {
         var errors = new List<string>();
@@ -286,7 +286,7 @@ public static class LayoutEditing
         return errors;
     }
 
-    /// <summary>Een naam die nog niet bestaat, bijvoorbeeld "Werkplek (2)".</summary>
+    /// <summary>A name that doesn't exist yet, for example "Workspace (2)".</summary>
     public static string UniqueName(IEnumerable<ZoneLayout> layouts, string wanted)
     {
         var names = new HashSet<string>(layouts.Select(l => l.Name), StringComparer.OrdinalIgnoreCase);

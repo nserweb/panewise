@@ -8,7 +8,7 @@ using Panewise.Core;
 
 namespace Panewise;
 
-/// <summary>Icoon en menu in het systeemvak.</summary>
+/// <summary>Icon and menu in the system tray.</summary>
 sealed class TrayIcon : IDisposable
 {
     readonly App app;
@@ -26,7 +26,7 @@ sealed class TrayIcon : IDisposable
         var settingsItem = new ToolStripMenuItem(Text.Get("Tray.Settings")) { Font = new Font(SystemFonts.MenuFont ?? Control.DefaultFont, FontStyle.Bold) };
         settingsItem.Click += (_, _) => app.ShowSettings();
         layoutMenu = new ToolStripMenuItem(Text.Get("Tray.Layout"));
-        layoutMenu.DropDownItems.Add(new ToolStripMenuItem("…")); // anders toont Windows geen pijltje
+        layoutMenu.DropDownItems.Add(new ToolStripMenuItem("…")); // otherwise Windows shows no arrow
 
         dividerItem = new ToolStripMenuItem(Text.Get("Tray.Divider"));
         dividerItem.Click += (_, _) => app.SetDivider(!app.Settings.Divider.Enabled);
@@ -97,10 +97,10 @@ sealed class TrayIcon : IDisposable
 
     static string Truncate(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";
 
-    /// <summary>Tekent een eenvoudig icoon: een breed scherm met een scheidingslijn in het midden.</summary>
+    /// <summary>Draws a simple icon: a wide screen with a divider in the middle.</summary>
     static Icon CreateIcon()
     {
-        // Het icoon van Panewise in de kleine maat; lukt dat niet, dan een getekend schermpje.
+        // The Panewise icon in the small size; if that fails, a drawn little screen.
         try
         {
             using var stream = typeof(TrayIcon).Assembly.GetManifestResourceStream("panewise.ico");

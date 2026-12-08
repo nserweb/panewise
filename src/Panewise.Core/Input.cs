@@ -2,16 +2,16 @@ using System.Runtime.InteropServices;
 
 namespace Panewise.Core;
 
-/// <summary>Toets- en muisinvoer via SendInput.</summary>
+/// <summary>Keyboard and mouse input through SendInput.</summary>
 public static class Input
 {
-    /// <summary>Onschuldige, niet-toegewezen toets. Voorkomt dat het Startmenu opent nadat een Win-combinatie is afgevangen.</summary>
+    /// <summary>A harmless, unassigned key. Stops the Start menu from opening after a Win combination was intercepted.</summary>
     public static void SendDummyKey() => Send([Key(0xE8, false, false), Key(0xE8, true, false)]);
 
-    /// <summary>Eén toets indrukken en loslaten, bijvoorbeeld de Windows-toets voor het Startmenu.</summary>
+    /// <summary>Presses and releases one key, for example the Windows key for the Start menu.</summary>
     public static void SendKey(ushort vk) => Send([Key(vk, false, false), Key(vk, true, false)]);
 
-    /// <summary>Een toetscombinatie, bijvoorbeeld Win+S (0x5B, 0x53): alles indrukken en in omgekeerde volgorde loslaten.</summary>
+    /// <summary>A key combination, for example Win+S (0x5B, 0x53): press everything, then release in reverse order.</summary>
     public static void SendCombo(params ushort[] keys)
     {
         var list = new List<Native.INPUT>();

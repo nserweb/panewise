@@ -28,8 +28,8 @@ public static class Monitors
         all.OrderByDescending(m => (long)m.Bounds.Width * m.Bounds.Height).ThenByDescending(m => m.IsPrimary).FirstOrDefault();
 
     /// <summary>
-    /// Kiest het te verdelen scherm. Eerst op apparaatnaam en resolutie; als Windows de naam heeft gewijzigd
-    /// (bijvoorbeeld na los- en aankoppelen) op resolutie. Zonder keuze: het grootste scherm.
+    /// Picks the screen to split. First by device name and resolution; if Windows changed the name
+    /// (for example after unplugging and reconnecting), by resolution. Without a choice: the largest screen.
     /// </summary>
     public static MonitorDescriptor? Select(IReadOnlyList<MonitorDescriptor> all, MonitorChoice? choice)
     {
@@ -39,7 +39,7 @@ public static class Monitors
             ?? (choice.Width > 0 ? all.Where(SameSize).OrderByDescending(m => m.IsPrimary).FirstOrDefault() : null);
     }
 
-    /// <summary>Buurscherm links (-1) of rechts (+1) van een scherm, of null.</summary>
+    /// <summary>The neighbouring screen to the left (-1) or right (+1) of a screen, or null.</summary>
     public static MonitorDescriptor? Neighbour(IReadOnlyList<MonitorDescriptor> all, MonitorDescriptor from, int direction)
     {
         var candidates = all.Where(m => m.Handle != from.Handle &&

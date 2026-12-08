@@ -6,9 +6,9 @@ using Microsoft.Win32.SafeHandles;
 namespace Panewise;
 
 /// <summary>
-/// Benoemde mutex en events die werken tussen een gewoon exemplaar en een exemplaar met beheerdersrechten.
-/// Standaard kan een gewoon programma niets met objecten van een programma met beheerdersrechten; deze krijgen
-/// daarom een beveiliging die iedereen in dezelfde sessie toelaat.
+/// A named mutex and events that work between a normal instance and an instance with administrator rights.
+/// By default a normal program can't use objects of a program with administrator rights, so these get
+/// a security descriptor that allows everyone in the same session.
 /// </summary>
 static class NamedObjects
 {
@@ -16,7 +16,7 @@ static class NamedObjects
     const int ERROR_ALREADY_EXISTS = 183;
     const uint SYNCHRONIZE = 0x00100000, EVENT_MODIFY_STATE = 0x0002;
 
-    /// <summary>Maakt of opent de mutex en probeert hem meteen te bezitten. Null als hij niet te openen is.</summary>
+    /// <summary>Creates or opens the mutex and tries to own it right away. Null if it can't be opened.</summary>
     public static Mutex? Mutex(string name, out bool owned)
     {
         owned = false;
@@ -29,14 +29,14 @@ static class NamedObjects
         return mutex;
     }
 
-    /// <summary>Maakt of opent een event. existed: hij bestond al (er luistert dus een ander exemplaar).</summary>
+    /// <summary>Creates or opens an event. existed: it already existed (so another instance is listening).</summary>
     public static EventWaitHandle? Event(string name, bool manualReset, out bool existed)
     {
         existed = false;
         IntPtr handle = WithAttributes(sa => CreateEventW(sa, manualReset, false, name), out int error);
         if (handle == IntPtr.Zero)
         {
-            // Bestaat al met strengere beveiliging (oudere versie): alleen openen om te signaleren.
+            // Exists with stricter security (older version): only open it to signal.
             handle = OpenEventW(SYNCHRONIZE | EVENT_MODIFY_STATE, false, name);
             if (handle == IntPtr.Zero) return null;
             error = ERROR_ALREADY_EXISTS;
@@ -48,7 +48,7 @@ static class NamedObjects
         return wait;
     }
 
-    /// <summary>Of een event bestaat, zonder hem te maken.</summary>
+    /// <summary>Whether an event exists, without creating it.</summary>
     public static bool Exists(string name)
     {
         IntPtr handle = OpenEventW(SYNCHRONIZE, false, name);
@@ -57,7 +57,7 @@ static class NamedObjects
         return true;
     }
 
-    /// <summary>Zet een bestaand event (bijvoorbeeld "afsluiten" van een draaiend exemplaar). False als het niet bestaat.</summary>
+    /// <summary>Sets an existing event (for example "exit" of a running instance). False if it doesn't exist.</summary>
     public static bool Signal(string name)
     {
         IntPtr handle = OpenEventW(EVENT_MODIFY_STATE, false, name);

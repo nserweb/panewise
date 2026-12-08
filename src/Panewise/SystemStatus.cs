@@ -8,10 +8,10 @@ using Panewise.Core;
 
 namespace Panewise;
 
-/// <summary>Netwerk, volume en batterij voor de systeempictogrammen op de eigen taakbalk.</summary>
+/// <summary>Network, volume and battery for the system icons on the zone taskbars.</summary>
 static class SystemStatus
 {
-    /// <summary>Lettertype met de pictogrammen van Windows 11; op Windows 10 het oudere MDL2-lettertype.</summary>
+    /// <summary>Font with the Windows 11 icons; on Windows 10 the older MDL2 font.</summary>
     public static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
     public enum NetworkKind { None, Wired, Wireless }
@@ -33,7 +33,7 @@ static class SystemStatus
         catch { return NetworkKind.None; }
     }
 
-    /// <summary>Volume van 0 tot 1 en of het geluid uit staat; null als er geen geluidsapparaat is.</summary>
+    /// <summary>Volume from 0 to 1 and whether sound is muted; null if there is no audio device.</summary>
     public static (float Level, bool Muted)? Volume()
     {
         object? enumerator = null;
@@ -59,7 +59,7 @@ static class SystemStatus
         }
     }
 
-    /// <summary>Batterij in procenten en of hij oplaadt; null zonder batterij.</summary>
+    /// <summary>Battery in percent and whether it is charging; null without a battery.</summary>
     public static (int Percent, bool Charging)? Battery()
     {
         var status = System.Windows.Forms.SystemInformation.PowerStatus;
@@ -93,9 +93,9 @@ static class SystemStatus
         return step == 10 ? "" : ((char)(0xE850 + step)).ToString();
     }
 
-    // ---------------------------------------------------------------- thema en accentkleur
+    // ---------------------------------------------------------------- theme and accent colour
 
-    /// <summary>De taakbalk volgt "Windows-modus" (licht of donker), niet de app-modus.</summary>
+    /// <summary>The taskbar follows the "Windows mode" (light or dark), not the app mode.</summary>
     public static bool TaskbarIsLight()
     {
         try
@@ -106,7 +106,7 @@ static class SystemStatus
         catch { return false; }
     }
 
-    /// <summary>Accentkleur zoals de taakbalk hem gebruikt: donkerder in licht thema, lichter in donker thema.</summary>
+    /// <summary>The accent colour as the taskbar uses it: darker in the light theme, lighter in the dark theme.</summary>
     public static Color Accent(bool light)
     {
         try
@@ -114,7 +114,7 @@ static class SystemStatus
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent");
             if (key?.GetValue("AccentPalette") is byte[] p && p.Length >= 32)
             {
-                int i = light ? 4 : 1; // Dark1 of Light2
+                int i = light ? 4 : 1; // Dark1 or Light2
                 return Color.FromRgb(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]);
             }
         }
@@ -124,7 +124,7 @@ static class SystemStatus
 
     // ---------------------------------------------------------------- doorschijnend
 
-    /// <summary>Acrylic achtergrond (wazig, doorschijnend) zoals de taakbalk; false als het niet lukt.</summary>
+    /// <summary>Acrylic background (blurred, translucent) like the taskbar; false if it doesn't work.</summary>
     public static bool SetAcrylic(IntPtr hwnd, Color tint, bool enabled)
     {
         var accent = new AccentPolicy
@@ -144,7 +144,7 @@ static class SystemStatus
         finally { Marshal.FreeHGlobal(ptr); }
     }
 
-    /// <summary>Afgeronde hoeken van Windows 11 voor een eigen venster (zoals het voorbeeldvenster).</summary>
+    /// <summary>Windows 11 rounded corners for a window of our own (such as the preview window).</summary>
     public static void RoundCorners(IntPtr hwnd)
     {
         int round = 2;

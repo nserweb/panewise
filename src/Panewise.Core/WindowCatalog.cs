@@ -1,11 +1,11 @@
 namespace Panewise.Core;
 
-/// <summary>Een venster zoals het op een taakbalk hoort te staan.</summary>
+/// <summary>A window as it should appear on a taskbar.</summary>
 public sealed record TaskWindow(IntPtr Handle, string Title, int Zone, bool IsForeground, bool IsMinimized, uint ProcessId);
 
 /// <summary>
-/// Zoekt de vensters die Windows ook op de taakbalk zou zetten, en bepaalt in welk virtueel scherm ze staan.
-/// Geminimaliseerde vensters tellen mee op de plek waar ze terugkomen.
+/// Finds the windows Windows would also put on the taskbar, and works out which virtual monitor they are in.
+/// Minimized windows count where they will come back.
 /// </summary>
 public static class WindowCatalog
 {
@@ -30,7 +30,7 @@ public static class WindowCatalog
         return list;
     }
 
-    /// <summary>Ongeveer dezelfde regels als de Windows-taakbalk.</summary>
+    /// <summary>Roughly the same rules as the Windows taskbar.</summary>
     public static bool IsTaskbarWindow(IntPtr h)
     {
         if (!Native.IsWindowVisible(h) || Native.IsCloaked(h)) return false;
@@ -39,7 +39,7 @@ public static class WindowCatalog
         if ((ex & Native.WS_EX_APPWINDOW) == 0)
         {
             if ((ex & Native.WS_EX_TOOLWINDOW) != 0 || (ex & Native.WS_EX_NOACTIVATE) != 0) return false;
-            if (Native.GetWindow(h, 4) != IntPtr.Zero) return false; // GW_OWNER: dialoogvensters horen bij hun eigenaar
+            if (Native.GetWindow(h, 4) != IntPtr.Zero) return false; // GW_OWNER: dialogs belong to their owner
         }
         return Native.ClassName(h) is not ("Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd");
     }
@@ -53,7 +53,7 @@ public static class WindowCatalog
         return wp.rcNormalPosition.Offset(mi.rcWork.Left - mi.rcMonitor.Left, mi.rcWork.Top - mi.rcMonitor.Top);
     }
 
-    /// <summary>Venster naar voren halen, of minimaliseren als het al vooraan staat (zoals de Windows-taakbalk).</summary>
+    /// <summary>Brings a window to the front, or minimizes it if it is already in front (like the Windows taskbar).</summary>
     public static void ActivateOrMinimize(IntPtr h, bool isForeground)
     {
         if (isForeground && !Native.IsIconic(h))

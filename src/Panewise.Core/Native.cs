@@ -181,7 +181,7 @@ public static class Native
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] public static extern int DwmGetWindowAttributeInt(IntPtr hwnd, int attr, out int value, int size);
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
-    // Eenvoudige eigen vensters (scheidingslijn)
+    // Simple windows of our own (divider)
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern ushort RegisterClassEx(ref WNDCLASSEX wc);
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern IntPtr CreateWindowEx(uint exStyle, string className, string windowName, uint style, int x, int y, int w, int h, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
@@ -192,7 +192,7 @@ public static class Native
     [DllImport("gdi32.dll")] public static extern IntPtr CreateSolidBrush(uint colorRef);
     [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
 
-    // Taakbalken en vensterlijst
+    // Taskbars and window list
     [StructLayout(LayoutKind.Sequential)]
     public struct APPBARDATA
     {
@@ -240,7 +240,7 @@ public static class Native
     public static bool IsCloaked(IntPtr hwnd) =>
         DwmGetWindowAttributeInt(hwnd, DWMWA_CLOAKED, out int cloaked, 4) == 0 && cloaked != 0;
 
-    /// <summary>Zichtbaar kader zonder de onzichtbare rand die Windows om vensters legt.</summary>
+    /// <summary>The visible frame, without the invisible border Windows puts around windows.</summary>
     public static RECT Frame(IntPtr hwnd)
     {
         if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out RECT fr, Marshal.SizeOf<RECT>()) != 0)
@@ -271,7 +271,7 @@ public static class Native
     [DllImport("advapi32.dll")] static extern IntPtr GetSidSubAuthority(IntPtr sid, uint index);
     [DllImport("advapi32.dll")] static extern IntPtr GetSidSubAuthorityCount(IntPtr sid);
 
-    /// <summary>Integriteitsniveau van een proces (0x2000 normaal, 0x3000 administrator). -1 als het niet te lezen is.</summary>
+    /// <summary>Integrity level of a process (0x2000 normal, 0x3000 administrator). -1 if it can't be read.</summary>
     static int IntegrityOf(IntPtr process)
     {
         if (!OpenProcessToken(process, 0x0008, out IntPtr token)) return -1; // TOKEN_QUERY
@@ -294,12 +294,12 @@ public static class Native
 
     public static readonly int OwnIntegrity = IntegrityOf(GetCurrentProcess());
 
-    /// <summary>Draait Panewise zelf als administrator?</summary>
+    /// <summary>Is Panewise itself running as administrator?</summary>
     public static bool IsElevated => OwnIntegrity >= 0x3000;
 
     /// <summary>
-    /// Hoort het venster bij een proces met meer rechten dan Panewise (bijvoorbeeld Taakbeheer)?
-    /// Zulke vensters kan Windows ons niet laten verplaatsen.
+    /// Does the window belong to a process with more rights than Panewise (for example Task Manager)?
+    /// Windows won't let us move such windows.
     /// </summary>
     public static bool HasHigherIntegrity(IntPtr hwnd)
     {
@@ -320,7 +320,7 @@ public static class Native
         return pid;
     }
 
-    /// <summary>De grenzen van het scherm waar een punt op ligt.</summary>
+    /// <summary>The bounds of the screen a point is on.</summary>
     public static RECT MonitorBoundsAt(POINT p)
     {
         var mi = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };
@@ -328,6 +328,6 @@ public static class Native
         return mi.rcMonitor;
     }
 
-    /// <summary>Beschrijving voor het logboek. Bewust zonder venstertitel: die kan persoonlijke gegevens bevatten.</summary>
+    /// <summary>Description for the log. Deliberately without the window title, which may contain personal data.</summary>
     public static string Describe(IntPtr hwnd) => $"{ProcessName(hwnd)} [{ClassName(hwnd)}]";
 }

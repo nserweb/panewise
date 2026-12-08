@@ -13,7 +13,7 @@ using Panewise.Core;
 
 namespace Panewise;
 
-/// <summary>Een app op de taakbalk: een vastgemaakte snelkoppeling en/of de vensters die erbij horen.</summary>
+/// <summary>An app on the taskbar: a pinned shortcut and/or the windows that belong to it.</summary>
 sealed record AppIdentity(string Key, string? AppId, string? ExePath)
 {
     public static string KeyOf(string? appId, string? exePath) =>
@@ -22,12 +22,12 @@ sealed record AppIdentity(string Key, string? AppId, string? ExePath)
         : "";
 }
 
-/// <summary>Een vastgemaakte app van de Windows-taakbalk.</summary>
+/// <summary>A pinned app of the Windows taskbar.</summary>
 sealed record PinnedApp(string LinkPath, string Name, AppIdentity Identity);
 
 /// <summary>
-/// Hulpfuncties rond de Windows-shell: welke app bij een venster hoort (zodat vensters gegroepeerd worden zoals op de
-/// Windows-taakbalk), iconen in hoge kwaliteit, de vastgemaakte apps en apps starten.
+/// Helpers around the Windows shell: which app a window belongs to (so windows are grouped as on the
+/// Windows taskbar), high-quality icons, the pinned apps and starting apps.
 /// </summary>
 static class Shell
 {
@@ -66,7 +66,7 @@ static class Shell
         catch { return null; }
     }
 
-    /// <summary>Het app-ID van een verpakte app (Microsoft Store), als het venster er zelf geen heeft.</summary>
+    /// <summary>The app ID of a packaged app (Microsoft Store), if the window has none itself.</summary>
     static string? ProcessAppId(uint pid)
     {
         IntPtr h = OpenProcess(0x1000, false, pid);
@@ -96,7 +96,7 @@ static class Shell
 
     static readonly Dictionary<string, string> names = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>De naam van een app zoals Windows hem toont: van de snelkoppeling of uit het programma.</summary>
+    /// <summary>The name of an app as Windows shows it: from the shortcut or from the program.</summary>
     public static string AppName(AppIdentity identity, PinnedApp? pin, string? fallback)
     {
         if (pin is not null) return pin.Name;
@@ -113,9 +113,9 @@ static class Shell
         return fallback ?? identity.AppId ?? "";
     }
 
-    // ---------------------------------------------------------------- vastgemaakte apps
+    // ---------------------------------------------------------------- pinned apps
 
-    /// <summary>De apps die op de Windows-taakbalk zijn vastgemaakt, in dezelfde volgorde.</summary>
+    /// <summary>The apps pinned to the Windows taskbar, in the same order.</summary>
     public static IReadOnlyList<PinnedApp> PinnedApps()
     {
         if (pinned is not null && DateTime.UtcNow - pinnedRead < TimeSpan.FromSeconds(30)) return pinned;
@@ -144,7 +144,7 @@ static class Shell
                 }
                 else if (parsing.Contains('!') && !parsing.Contains('\\'))
                 {
-                    // Een app uit de Microsoft Store (of een andere verpakte app): vastgemaakt met zijn app-ID.
+                    // An app from the Microsoft Store (or another packaged app): pinned by its app ID.
                     list.Add(new PinnedApp(@"shell:AppsFolder\" + parsing, display, new AppIdentity(AppIdentity.KeyOf(parsing, null), parsing, null)));
                 }
                 else if (parsing.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(parsing))
@@ -153,15 +153,15 @@ static class Shell
                 }
             }
         }
-        catch (Exception ex) { Log.Write("Vastgemaakte apps niet gelezen: " + ex.GetType().Name); }
+        catch (Exception ex) { Log.Write("Pinned apps not read: " + ex.GetType().Name); }
         pinned = list;
         return list;
     }
 
     /// <summary>
-    /// De vastgemaakte apps in de volgorde van de Windows-taakbalk. Verkenner bewaart ze in het register (Taskband,
-    /// "Favorites"): een versiebyte, dan per app de lengte (4 bytes), een shell-ID-lijst en een scheidingsbyte, tot 0xFF.
-    /// Daaruit komt per app de snelkoppeling of, voor apps uit de Store, het app-ID. Null als het niet te lezen is.
+    /// The pinned apps in the order of the Windows taskbar. Explorer keeps them in the registry (Taskband,
+    /// "Favorites"): a version byte, then per app the length (4 bytes), a shell ID list and a separator byte, up to 0xFF.
+    /// From that comes each app's shortcut or, for Store apps, the app ID. Null if it can't be read.
     /// </summary>
     static List<(string Parsing, string Display)>? FavoriteNames()
     {
@@ -208,11 +208,11 @@ static class Shell
         catch { return (null, null); }
     }
 
-    // ---------------------------------------------------------------- starten
+    // ---------------------------------------------------------------- starting apps
 
     public static void Launch(PinnedApp app) => Start(app.LinkPath);
 
-    /// <summary>Een nieuw exemplaar van een app, zoals middelklik op de Windows-taakbalk.</summary>
+    /// <summary>A new instance of an app, like a middle-click on the Windows taskbar.</summary>
     public static void LaunchNew(AppIdentity identity, PinnedApp? pin)
     {
         if (pin is not null) Start(pin.LinkPath);
@@ -225,12 +225,12 @@ static class Shell
     static void Start(string target)
     {
         try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
-        catch (Exception ex) { Log.Write("Starten mislukt: " + ex.GetType().Name); }
+        catch (Exception ex) { Log.Write("Starting failed: " + ex.GetType().Name); }
     }
 
     // ---------------------------------------------------------------- iconen
 
-    /// <summary>Icoon van een app in hoge kwaliteit (voor 24 punten op een scherm met schaal tot 200%).</summary>
+    /// <summary>High-quality app icon (for 24 points on a screen scaled up to 200%).</summary>
     public static ImageSource? AppImage(AppIdentity identity, PinnedApp? pin, IntPtr window)
     {
         string cacheKey = pin?.LinkPath ?? identity.Key;
@@ -263,7 +263,7 @@ static class Shell
         catch { return null; }
     }
 
-    /// <summary>Zet een 32-bits bitmap met alfakanaal om, zonder de zwarte randen van CreateBitmapSourceFromHBitmap.</summary>
+    /// <summary>Converts a 32-bit bitmap with alpha channel, without the black edges of CreateBitmapSourceFromHBitmap.</summary>
     static BitmapSource? FromDib(IntPtr hbitmap)
     {
         var dib = new DIBSECTION();
@@ -279,7 +279,7 @@ static class Shell
         Marshal.Copy(dib.dsBm.bmBits, pixels, 0, pixels.Length);
         if (dib.dsBmih.biHeight > 0)
         {
-            // Van onder naar boven opgeslagen: rijen omdraaien.
+            // Stored bottom-up: flip the rows.
             var flipped = new byte[pixels.Length];
             for (int y = 0; y < height; y++) Buffer.BlockCopy(pixels, y * stride, flipped, (height - 1 - y) * stride, stride);
             pixels = flipped;

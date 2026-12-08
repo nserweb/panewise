@@ -161,7 +161,7 @@
                 <ui:InfoBar x:Name="ErrorBar" Grid.Row="0" Margin="24,0,32,8" Severity="Warning" IsClosable="False" IsOpen="False" Title="{l:Tr Settings.NotSaved}" />
                 <ScrollViewer x:Name="PageScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,0,32,32">
                     <Grid>
-                        <!-- Indelingen -->
+                        <!-- Layouts -->
                         <StackPanel x:Name="PageLayouts">
                             <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Layouts}" />
                             <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Layouts.Intro}" />
@@ -242,8 +242,8 @@
                                 </ui:CardControl.Header>
                                 <ComboBox x:Name="ZoneTaskbarChoice" MinWidth="200" SelectionChanged="ZoneTaskbar_Changed" AutomationProperties.Name="{l:Tr Zone.Taskbar}">
                                     <ComboBoxItem Content="{l:Tr Zone.TaskbarNone}" Tag="" />
-                                    <ComboBoxItem Content="{l:Tr Zone.TaskbarBottom}" Tag="onder" />
-                                    <ComboBoxItem Content="{l:Tr Zone.TaskbarTop}" Tag="boven" />
+                                    <ComboBoxItem Content="{l:Tr Zone.TaskbarBottom}" Tag="bottom" />
+                                    <ComboBoxItem Content="{l:Tr Zone.TaskbarTop}" Tag="top" />
                                 </ComboBox>
                             </ui:CardControl>
 
@@ -256,14 +256,14 @@
                                     </StackPanel>
                                 </ui:CardControl.Header>
                                 <ComboBox x:Name="WindowsTaskbarMode" MinWidth="200" SelectionChanged="WindowsTaskbarMode_Changed" AutomationProperties.Name="{l:Tr Layouts.WindowsTaskbar}">
-                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarShow}" Tag="normaal" />
-                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarAutoHide}" Tag="automatischVerbergen" />
-                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarHide}" Tag="verbergen" />
+                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarShow}" Tag="normal" />
+                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarAutoHide}" Tag="autoHide" />
+                                    <ComboBoxItem Content="{l:Tr Layouts.TaskbarHide}" Tag="hidden" />
                                 </ComboBox>
                             </ui:CardControl>
                         </StackPanel>
 
-                        <!-- Scherm -->
+                        <!-- Screen -->
                         <StackPanel x:Name="PageMonitor" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Monitor}" />
                             <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Monitor.Intro}" />
@@ -351,7 +351,7 @@
                             </ui:CardControl>
                         </StackPanel>
 
-                        <!-- Taakbalken -->
+                        <!-- Taskbars -->
                         <StackPanel x:Name="PageTaskbars" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Taskbars}" />
                             <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Bars.Intro}" />
@@ -393,8 +393,8 @@
                                 </ui:CardControl.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <ComboBox x:Name="BarSearchKind" MinWidth="150" Margin="0,0,16,0" SelectionChanged="Combo_Changed" AutomationProperties.Name="{l:Tr Bars.SearchKind}">
-                                        <ComboBoxItem Content="{l:Tr Bars.SearchBox}" Tag="vak" />
-                                        <ComboBoxItem Content="{l:Tr Bars.SearchIcon}" Tag="pictogram" />
+                                        <ComboBoxItem Content="{l:Tr Bars.SearchBox}" Tag="box" />
+                                        <ComboBoxItem Content="{l:Tr Bars.SearchIcon}" Tag="icon" />
                                     </ComboBox>
                                     <ui:ToggleSwitch x:Name="BarSearch" Click="Any_Changed" AutomationProperties.Name="{l:Tr Bars.Search}" />
                                 </StackPanel>
@@ -475,8 +475,8 @@
                                     <TextBlock Style="{StaticResource CardTitle}" Text="{l:Tr Bars.Alignment}" VerticalAlignment="Center" />
                                 </ui:CardControl.Header>
                                 <ComboBox x:Name="BarAlignment" MinWidth="160" SelectionChanged="Combo_Changed" AutomationProperties.Name="{l:Tr Bars.Alignment}">
-                                    <ComboBoxItem Content="{l:Tr Bars.Center}" Tag="midden" />
-                                    <ComboBoxItem Content="{l:Tr Bars.Left}" Tag="links" />
+                                    <ComboBoxItem Content="{l:Tr Bars.Center}" Tag="center" />
+                                    <ComboBoxItem Content="{l:Tr Bars.Left}" Tag="left" />
                                 </ComboBox>
                             </ui:CardControl>
                             <ui:CardControl Style="{StaticResource Card}" Icon="{ui:SymbolIcon ArrowMaximizeVertical24}">
@@ -510,7 +510,7 @@
                             </ui:CardControl>
                         </StackPanel>
 
-                        <!-- Vensters -->
+                        <!-- Windows -->
                         <StackPanel x:Name="PageBehaviour" Visibility="Collapsed">
                             <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav.Windows}" />
                             <TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Windows.Intro}" />
@@ -639,7 +639,7 @@
                                     </StackPanel>
                                 </ui:CardControl.Header>
                                 <ComboBox x:Name="LanguageChoice" MinWidth="200" SelectionChanged="Language_Changed" AutomationProperties.Name="Taal / Language">
-                                    <ComboBoxItem Content="{l:Tr General.LanguageAuto}" Tag="automatisch" />
+                                    <ComboBoxItem Content="{l:Tr General.LanguageAuto}" Tag="auto" />
                                     <ComboBoxItem Content="Nederlands" Tag="nl" />
                                     <ComboBoxItem Content="English" Tag="en" />
                                 </ComboBox>

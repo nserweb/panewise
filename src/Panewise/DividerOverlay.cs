@@ -6,12 +6,12 @@ using Panewise.Core;
 namespace Panewise;
 
 /// <summary>
-/// Dunne lijnen tussen de virtuele schermen, zoals de rand tussen twee monitoren.
-/// Eenvoudige Win32-vensters: altijd bovenop, klikken gaan erdoorheen en ze krijgen nooit de focus.
+/// Thin lines between the virtual monitors, like the bezel between two monitors.
+/// Simple Win32 windows: always on top, click-through and never focused.
 /// </summary>
 sealed class DividerOverlay : IDisposable
 {
-    const string ClassName = "PanewiseScheidingslijn";
+    const string ClassName = "PanewiseDivider";
     const uint WS_POPUP = 0x80000000;
     const uint WS_EX_TOPMOST = 0x8, WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_LAYERED = 0x80000, WS_EX_NOACTIVATE = 0x08000000;
     const int GCLP_HBRBACKGROUND = -10;
@@ -34,7 +34,7 @@ sealed class DividerOverlay : IDisposable
             lpszClassName = ClassName,
         };
         if (Native.RegisterClassEx(ref wc) == 0)
-            throw new InvalidOperationException("Vensterklasse voor de scheidingslijn kon niet worden geregistreerd.");
+            throw new InvalidOperationException("The window class for the divider could not be registered.");
         classRegistered = true;
     }
 
@@ -54,7 +54,7 @@ sealed class DividerOverlay : IDisposable
             if (h == IntPtr.Zero) break;
             Native.SetLayeredWindowAttributes(h, 0, opacity, 2); // LWA_ALPHA
             windows.Add(h);
-            color = null; // kleur opnieuw zetten op de klasse
+            color = null; // set the colour on the class again
         }
 
         if (windows.Count > 0 && hexColor != color && Geometry.TryParseColor(hexColor, out byte r, out byte g, out byte b))

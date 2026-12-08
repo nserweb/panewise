@@ -1,9 +1,9 @@
 namespace Panewise.Core;
 
-/// <summary>Eén virtueel scherm: het hele vak, het deel voor vensters en eventueel een eigen taakbalk.</summary>
+/// <summary>One virtual monitor: the whole zone, the part for windows and optionally its own taskbar.</summary>
 public sealed record ZoneInfo(RECT Full, RECT Window, RECT? Taskbar, string? TaskbarPosition, FreeZone Zone);
 
-/// <summary>Een grens tussen aangrenzende vakken: voor de scheidingslijn. Verticaal: Position is x, Start/End zijn y.</summary>
+/// <summary>A border between adjacent zones, for the divider. Vertical: Position is x, Start/End are y.</summary>
 public sealed record SplitLine(bool Vertical, int Position, int Start, int End);
 
 public sealed record LayoutResult(IReadOnlyList<ZoneInfo> Zones, IReadOnlyList<SplitLine> Splits)
@@ -12,10 +12,10 @@ public sealed record LayoutResult(IReadOnlyList<ZoneInfo> Zones, IReadOnlyList<S
     public IReadOnlyList<RECT> WindowRects => Zones.Select(z => z.Window).ToList();
 }
 
-/// <summary>Pure rekenfuncties, los van Windows, zodat ze te testen zijn.</summary>
+/// <summary>Pure maths, separate from Windows, so it can be tested.</summary>
 public static class Geometry
 {
-    /// <summary>Verdeelt een gebied volgens een indeling, met ruimte tussen de vakken en langs de rand.</summary>
+    /// <summary>Divides an area by a layout, with space between the zones and along the edge.</summary>
     public static LayoutResult Compute(RECT area, ZoneLayout layout, int gap = 0, int margin = 0, int taskbarHeight = 40) =>
         Compute(area, layout.Zones, gap, margin, taskbarHeight);
 
@@ -27,7 +27,7 @@ public static class Geometry
         int barHeight = Math.Max(16, taskbarHeight);
         int X(double f) => inner.Left + (int)Math.Round(Math.Clamp(f, 0, 1) * inner.Width);
         int Y(double f) => inner.Top + (int)Math.Round(Math.Clamp(f, 0, 1) * inner.Height);
-        int before = gap - gap / 2, after = gap / 2; // ruimte na een rand aan de linker-/bovenkant, vóór een rand rechts/onder
+        int before = gap - gap / 2, after = gap / 2; // space after an edge on the left/top, before an edge on the right/bottom
 
         var result = new List<ZoneInfo>();
         foreach (var z in zones)
@@ -58,7 +58,7 @@ public static class Geometry
         return new LayoutResult(result, Splits(zones, X, Y));
     }
 
-    /// <summary>Grenslijnen waar twee vakken tegen elkaar aan liggen, samengevoegd tot doorlopende lijnen.</summary>
+    /// <summary>Border lines where two zones touch, merged into continuous lines.</summary>
     static List<SplitLine> Splits(IReadOnlyList<FreeZone> zones, Func<double, int> X, Func<double, int> Y)
     {
         var segments = new List<SplitLine>();
@@ -96,7 +96,7 @@ public static class Geometry
         return merged;
     }
 
-    /// <summary>Verdeelt een lengte volgens gewichten, met tussenruimte, zonder afrondingsgaten.</summary>
+    /// <summary>Divides a length by weights, with gaps, without rounding holes.</summary>
     public static List<(int Start, int End)> Partition(int start, int length, IReadOnlyList<double> weights, int gap)
     {
         int n = weights.Count;
@@ -115,11 +115,11 @@ public static class Geometry
         return result;
     }
 
-    /// <summary>Kolommen volgens gewichten (eenvoudige indeling, onder meer voor tests).</summary>
+    /// <summary>Columns by weights (a simple layout, among others for tests).</summary>
     public static List<RECT> ComputeZones(RECT work, IReadOnlyList<double> weights) =>
         Compute(work, LayoutTemplates.Columns(weights.ToArray())).WindowRects.ToList();
 
-    /// <summary>Het vak waarin een punt ligt; buiten alle vakken het dichtstbijzijnde.</summary>
+    /// <summary>The zone that contains a point; outside all zones, the nearest one.</summary>
     public static int ZoneIndexAt(IReadOnlyList<RECT> zones, POINT p)
     {
         if (zones.Count == 0) return -1;
@@ -138,8 +138,8 @@ public static class Geometry
     }
 
     /// <summary>
-    /// Het buurvak in een richting (dx -1/1 of dy -1/1), zoals een monitor ernaast. -1 als er geen is.
-    /// Bij meerdere kandidaten wint het dichtstbijzijnde vak dat op dezelfde hoogte (of breedte) ligt als het referentiepunt.
+    /// The neighbouring zone in a direction (dx -1/1 or dy -1/1), like a monitor next to it. -1 if there is none.
+    /// With several candidates, the nearest zone at the same height (or width) as the reference point wins.
     /// </summary>
     public static int Neighbour(IReadOnlyList<RECT> zones, int from, int dx, int dy, POINT reference)
     {
@@ -177,8 +177,8 @@ public static class Geometry
     }
 
     /// <summary>
-    /// Positie na het wegslepen van een zone-gemaximaliseerd venster: oude grootte, met de muis
-    /// op dezelfde relatieve plek in de breedte en altijd boven het venster.
+    /// Position after dragging a zone-maximized window away: its old size, with the mouse
+    /// at the same relative place across the width and always above the window.
     /// </summary>
     public static RECT DragRestoreRect(RECT now, POINT cursor, int savedWidth, int savedHeight, int margin = 40)
     {
@@ -188,7 +188,7 @@ public static class Geometry
         return new RECT(left, now.Top, left + savedWidth, now.Top + savedHeight);
     }
 
-    /// <summary>Verplaatst een venster van het ene gebied naar het andere met behoud van relatieve positie.</summary>
+    /// <summary>Moves a window from one area to another, keeping its relative position.</summary>
     public static RECT MoveBetween(RECT window, RECT from, RECT to)
     {
         int w = Math.Min(window.Width, to.Width), h = Math.Min(window.Height, to.Height);
@@ -201,7 +201,7 @@ public static class Geometry
         return new RECT(left, top, left + w, top + h);
     }
 
-    /// <summary>Zet een venster horizontaal midden in een gebied; de hoogte-positie blijft zo veel mogelijk gelijk.</summary>
+    /// <summary>Centres a window horizontally in an area; its vertical position stays the same where possible.</summary>
     public static RECT CenterInArea(RECT window, RECT area)
     {
         int w = Math.Min(window.Width, area.Width), h = Math.Min(window.Height, area.Height);
@@ -210,7 +210,7 @@ public static class Geometry
         return new RECT(left, top, left + w, top + h);
     }
 
-    /// <summary>Rechthoeken voor de scheidingslijnen, midden op elke grens tussen twee vakken.</summary>
+    /// <summary>Rectangles for the divider lines, centred on each border between two zones.</summary>
     public static List<RECT> DividerRects(IReadOnlyList<SplitLine> splits, int thickness)
     {
         var list = new List<RECT>();
@@ -223,7 +223,7 @@ public static class Geometry
         return list;
     }
 
-    /// <summary>Leest een kleur als #RRGGBB.</summary>
+    /// <summary>Reads a colour as #RRGGBB.</summary>
     public static bool TryParseColor(string? text, out byte r, out byte g, out byte b)
     {
         r = g = b = 0;

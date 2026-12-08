@@ -1,9 +1,9 @@
 namespace Panewise.Core;
 
 /// <summary>
-/// Regelt de Windows-taakbalk op het verdeelde scherm: normaal, automatisch verbergen of helemaal verbergen.
-/// Alles wat wordt aangepast, wordt bij afsluiten teruggezet. Een klein bestand onthoudt de oorspronkelijke stand,
-/// zodat die ook na een crash bij de volgende start terugkomt.
+/// Controls the Windows taskbar on the split screen: normal, auto-hide or fully hidden.
+/// Everything that is changed is put back on exit. A small file remembers the original state,
+/// so it also comes back on the next start after a crash.
 /// </summary>
 public sealed class ShellTaskbar
 {
@@ -16,12 +16,18 @@ public sealed class ShellTaskbar
 
     public ShellTaskbar(string dataDirectory)
     {
-        markerFile = Path.Combine(dataDirectory, "taakbalk-oorspronkelijk.txt");
+        markerFile = Path.Combine(dataDirectory, "taskbar-original.txt");
+        // Before 0.2 the file had a Dutch name and Dutch values ("automatisch", "normaal", "zichtbaarMaken").
+        string oldMarker = Path.Combine(dataDirectory, "taakbalk-oorspronkelijk.txt");
+        try { if (File.Exists(oldMarker) && !File.Exists(markerFile)) File.Move(oldMarker, markerFile); }
+        catch (IOException) { }
     }
+
+    const string OriginalAutoHide = "autoHide", OriginalNormal = "normal", OriginalShow = "show";
 
     public string Mode => mode;
 
-    /// <summary>De taakbalk op een scherm: het hoofdscherm heeft Shell_TrayWnd, andere schermen Shell_SecondaryTrayWnd.</summary>
+    /// <summary>The taskbar on a monitor: the main monitor has Shell_TrayWnd, other monitors Shell_SecondaryTrayWnd.</summary>
     public static IntPtr FindOn(IntPtr monitor)
     {
         foreach (var cls in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" })
@@ -41,29 +47,29 @@ public sealed class ShellTaskbar
         if (newMode == ZoneLayout.TaskbarAutoHide)
         {
             bool wasAutoHide = (GetState() & ABS_AUTOHIDE) != 0;
-            if (!File.Exists(markerFile)) WriteMarker(wasAutoHide ? "automatisch" : "normaal");
+            if (!File.Exists(markerFile)) WriteMarker(wasAutoHide ? OriginalAutoHide : OriginalNormal);
             SetState(GetState() | ABS_AUTOHIDE);
-            Log.Write("Windows-taakbalk: automatisch verbergen.");
+            Log.Write("Windows taskbar: auto-hide.");
         }
         else if (newMode == ZoneLayout.TaskbarHidden)
         {
             hidden = FindOn(monitor);
             if (hidden != IntPtr.Zero)
             {
-                if (!File.Exists(markerFile)) WriteMarker("zichtbaarMaken");
+                if (!File.Exists(markerFile)) WriteMarker(OriginalShow);
                 Native.ShowWindow(hidden, Native.SW_HIDE);
-                Log.Write("Windows-taakbalk op het verdeelde scherm verborgen.");
+                Log.Write("Windows taskbar on the split screen hidden.");
             }
         }
     }
 
-    /// <summary>Windows maakte de taakbalk weer zichtbaar terwijl hij verborgen hoort te zijn.</summary>
+    /// <summary>Windows showed the taskbar again while it should be hidden.</summary>
     public void KeepHidden(IntPtr taskbar)
     {
         if (mode == ZoneLayout.TaskbarHidden && taskbar == hidden) Native.ShowWindow(hidden, Native.SW_HIDE);
     }
 
-    /// <summary>Zet alles terug zoals het was: taakbalken zichtbaar en de oorspronkelijke stand van automatisch verbergen.</summary>
+    /// <summary>Puts everything back as it was: taskbars visible and the original auto-hide state.</summary>
     public void Restore()
     {
         if (hidden != IntPtr.Zero)
@@ -73,14 +79,14 @@ public sealed class ShellTaskbar
         }
         if (File.Exists(markerFile))
         {
-            string original = "normaal";
+            string original = OriginalNormal;
             try { original = File.ReadAllText(markerFile).Trim(); } catch (IOException) { }
             int state = GetState();
-            if (original == "automatisch") SetState(state | ABS_AUTOHIDE);
-            else if (original == "normaal") SetState(state & ~ABS_AUTOHIDE);
+            if (original is OriginalAutoHide or "automatisch") SetState(state | ABS_AUTOHIDE);
+            else if (original is OriginalNormal or "normaal") SetState(state & ~ABS_AUTOHIDE);
             ShowAll();
             try { File.Delete(markerFile); } catch (IOException) { }
-            Log.Write("Windows-taakbalk teruggezet.");
+            Log.Write("Windows taskbar restored.");
         }
         mode = ZoneLayout.TaskbarNormal;
     }

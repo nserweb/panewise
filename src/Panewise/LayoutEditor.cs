@@ -12,10 +12,10 @@ using Geometry = Panewise.Core.Geometry;
 namespace Panewise;
 
 /// <summary>
-/// Vrije editor voor een indeling. Elk virtueel scherm is een rechthoek die je kunt verslepen en aan de randen en
-/// hoeken groter of kleiner maakt. Randen klikken vast op andere vakken, de schermrand en mooie verhoudingen.
-/// Een rand die tegen een buurvak ligt, neemt dat buurvak mee; met Shift beweegt alleen het gekozen vak. Alt zet
-/// het vastklikken uit.
+/// Free-form editor for a layout. Every virtual monitor is a rectangle you can drag, and resize at its edges and
+/// corners. Edges snap to other zones, the screen edge and neat ratios.
+/// An edge that touches a neighbouring zone takes that neighbour along; with Shift only the selected zone moves. Alt
+/// turns snapping off.
 /// </summary>
 sealed class LayoutEditor : Border
 {
@@ -34,7 +34,7 @@ sealed class LayoutEditor : Border
     LayoutResult result = LayoutResult.Empty;
     double sx = 1, sy = 1, ox, oy;
 
-    // Slepen
+    // Dragging
     Part dragPart;
     Point dragStart;
     List<FreeZone>? dragOriginal;
@@ -42,10 +42,10 @@ sealed class LayoutEditor : Border
     List<(int Index, bool Far)> movingX = [], movingY = [];
     bool dragChanged;
 
-    /// <summary>De indeling is gewijzigd. true: klaar (opslaan); false: nog aan het slepen.</summary>
+    /// <summary>The layout changed. true: done (save); false: still dragging.</summary>
     public event Action<bool>? Changed;
     public event Action? SelectionChanged;
-    /// <summary>Gevraagd vanuit het menu of het toetsenbord; de pagina voert het uit zodat knoppen en menu gelijk lopen.</summary>
+    /// <summary>Requested from the menu or keyboard; the page runs it so buttons and menu stay in step.</summary>
     public event Action<string>? Command;
 
     public FreeZone? Selected => selected;
@@ -55,9 +55,9 @@ sealed class LayoutEditor : Border
     public bool CanSplit => CanAdd && selected is not null && selected.Width >= 2 * LayoutEditing.MinSize - 1e-9;
     public bool CanSplitRows => CanAdd && selected is not null && selected.Height >= 2 * LayoutEditing.MinSize - 1e-9;
     public bool CanRemove => layout is not null && selected is not null && layout.ZoneCount > 1;
-    /// <summary>Het deel van het scherm waar de vakken in liggen (zonder de rand).</summary>
+    /// <summary>The part of the screen the zones are in (without the margin).</summary>
     public RECT Inner => new(area.Left + margin, area.Top + margin, area.Right - margin, area.Bottom - margin);
-    /// <summary>Wat er niet klopt aan de indeling (overlap of lege stukken), of leeg.</summary>
+    /// <summary>What is wrong with the layout (overlap or empty parts), or empty.</summary>
     public string Problem { get; private set; } = "";
 
     bool focusingByMouse;
@@ -163,7 +163,7 @@ sealed class LayoutEditor : Border
         Done();
     }
 
-    /// <summary>Zet het gekozen vak op een plek en grootte in pixels, gemeten vanaf de linkerbovenhoek van het verdeelde gebied.</summary>
+    /// <summary>Sets the selected zone to a position and size in pixels, measured from the top-left corner of the split area.</summary>
     public void SetSelectedPixels(int left, int top, int width, int height)
     {
         if (selected is null) return;
@@ -177,7 +177,7 @@ sealed class LayoutEditor : Border
         Done();
     }
 
-    /// <summary>Plek en grootte van het gekozen vak in pixels (zonder de tussenruimte).</summary>
+    /// <summary>Position and size of the selected zone in pixels (without the gap).</summary>
     public (int Left, int Top, int Width, int Height) SelectedPixels
     {
         get
@@ -241,7 +241,7 @@ sealed class LayoutEditor : Border
         ox = Pad + (w - sx) / 2;
         oy = Pad + (h - sy) / 2;
 
-        // Het scherm zelf; lege stukken zijn gearceerd.
+        // The screen itself; empty parts are hatched.
         var screen = new Rectangle
         {
             Width = sx + 8,
@@ -374,7 +374,7 @@ sealed class LayoutEditor : Border
         }
     }
 
-    // ---------------------------------------------------------------- muis
+    // ---------------------------------------------------------------- mouse
 
     (Part Part, FreeZone? Zone) HitTest(Point p)
     {
@@ -387,7 +387,7 @@ sealed class LayoutEditor : Border
 
         foreach (var z in order)
         {
-            // Het gekozen vak heeft grotere grepen op de hoeken.
+            // The selected zone has bigger handles on its corners.
             double cx = ReferenceEquals(z, selected) ? gx * 1.6 : gx, cy = ReferenceEquals(z, selected) ? gy * 1.6 : gy;
             if (fx < z.X - cx || fx > z.Right + cx || fy < z.Y - cy || fy > z.Bottom + cy) continue;
             bool l = Math.Abs(fx - z.X) <= cx, r = Math.Abs(fx - z.Right) <= cx, t = Math.Abs(fy - z.Y) <= cy, b = Math.Abs(fy - z.Bottom) <= cy;
@@ -417,7 +417,7 @@ sealed class LayoutEditor : Border
 
     void OnMouseDown(object sender, MouseButtonEventArgs e)
     {
-        // Focus zonder dat de pagina eronder verschuift: anders springt wat je net aanklikte onder de muis vandaan.
+        // Focus without scrolling the page underneath; otherwise what you just clicked jumps away from the mouse.
         focusingByMouse = true;
         try { Focus(); }
         finally { focusingByMouse = false; }
@@ -456,8 +456,8 @@ sealed class LayoutEditor : Border
     }
 
     /// <summary>
-    /// De randen die meebewegen met één rand van een vak: randen van andere vakken op dezelfde lijn die er
-    /// (via elkaar) tegenaan liggen. Zo blijft een aaneengesloten indeling aaneengesloten.
+    /// The edges that move along with one edge of a zone: edges of other zones on the same line that touch it
+    /// (through each other). That way a connected layout stays connected.
     /// </summary>
     List<(int Index, bool Far)> Linked(int index, bool vertical, bool far, bool linked)
     {
@@ -503,7 +503,7 @@ sealed class LayoutEditor : Border
         double dx = (p.X - dragStart.X) / sx, dy = (p.Y - dragStart.Y) / sy;
         bool snap = !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt);
 
-        // Steeds opnieuw vanaf de begintoestand rekenen, zodat afronding zich niet opstapelt.
+        // Always compute from the start state, so rounding doesn't add up.
         for (int i = 0; i < layout.Zones.Count; i++)
         {
             var o = dragOriginal[i];
@@ -604,12 +604,12 @@ sealed class LayoutEditor : Border
         Add("Editor.Add", "toevoegen", CanAdd);
         if (zone is not null)
         {
-            Add("Editor.SplitColumns", "naast", CanSplit);
-            Add("Editor.SplitRows", "onder", CanSplitRows);
+            Add("Editor.SplitColumns", "split-side", CanSplit);
+            Add("Editor.SplitRows", "split-stacked", CanSplitRows);
             menu.Items.Add(new Separator());
-            Add("Editor.NoTaskbar", "taakbalk-geen", true, selected?.Taskbar is null);
-            Add("Editor.TaskbarBottom", "taakbalk-onder", true, selected?.Taskbar == FreeZone.TaskbarBottom);
-            Add("Editor.TaskbarTop", "taakbalk-boven", true, selected?.Taskbar == FreeZone.TaskbarTop);
+            Add("Editor.NoTaskbar", "taskbar-none", true, selected?.Taskbar is null);
+            Add("Editor.TaskbarBottom", "taskbar-bottom", true, selected?.Taskbar == FreeZone.TaskbarBottom);
+            Add("Editor.TaskbarTop", "taskbar-top", true, selected?.Taskbar == FreeZone.TaskbarTop);
             menu.Items.Add(new Separator());
             Add("Editor.Remove", "verwijderen", CanRemove);
         }
@@ -637,7 +637,7 @@ sealed class LayoutEditor : Border
         e.Handled = true;
     }
 
-    /// <summary>Pijltjes verschuiven het gekozen vak; met Shift maak je het groter of kleiner; Ctrl gaat per pixel.</summary>
+    /// <summary>Arrow keys move the selected zone; with Shift they resize it; Ctrl goes pixel by pixel.</summary>
     void Nudge(Key key, bool resize, bool fine)
     {
         bool horizontal = key is Key.Left or Key.Right;

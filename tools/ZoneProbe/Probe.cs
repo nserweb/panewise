@@ -5,8 +5,8 @@ using Panewise.Core;
 namespace ZoneProbe;
 
 /// <summary>
-/// Opent testvensters van gewone apps en controleert het gedrag met de echte engine.
-/// Raakt alleen vensters die de test zelf opent; muis- en toetsacties gebeuren pas na controle dat het testvenster vooraan staat.
+/// Opens test windows of ordinary apps and checks the behaviour with the real engine.
+/// Only touches windows the test opens itself; mouse and key actions only happen after checking the test window is in front.
 /// </summary>
 static class Probe
 {
@@ -29,7 +29,7 @@ static class Probe
 
     public static int Run(List<string> args)
     {
-        realMouse = args.Remove("--muis");
+        realMouse = args.Remove("--mouse") | args.Remove("--muis");
         string logDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "logs"));
         Log.Init(logDir, "probe");
         Log.ToConsole = true;
@@ -40,7 +40,7 @@ static class Probe
         var layout = engine.Layout;
         if (!layout.Active)
         {
-            Console.WriteLine("Engine niet actief: " + layout.Status);
+            Console.WriteLine("Engine not active: " + layout.Status);
             return 1;
         }
         z0 = layout.Zones[0];
@@ -51,23 +51,23 @@ static class Probe
         string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         string tmp = Path.Combine(Path.GetTempPath(), "zoneprobe");
         Directory.CreateDirectory(tmp);
-        string csv = Path.Combine(tmp, "proef.csv");
+        string csv = Path.Combine(tmp, "sample.csv");
         File.WriteAllText(csv, "a;b\r\n1;2\r\n");
 
         var cases = new List<Case>
         {
-            new("Kladblok", "notepad.exe", ""),
-            new("Verkenner", Path.Combine(win, "explorer.exe"), $"\"{Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)}\""),
-            new("Rekenmachine", "calc.exe", ""),
+            new("Notepad", "notepad.exe", ""),
+            new("Explorer", Path.Combine(win, "explorer.exe"), $"\"{Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)}\""),
+            new("Calculator", "calc.exe", ""),
             new("Chrome", Path.Combine(pf, @"Google\Chrome\Application\chrome.exe"), "--new-window about:blank"),
             new("Edge", Path.Combine(pf86, @"Microsoft\Edge\Application\msedge.exe"), "--new-window about:blank"),
             new("Word", Path.Combine(pf, @"Microsoft Office\root\Office16\WINWORD.EXE"), "/q /w"),
             new("Excel", Path.Combine(pf, @"Microsoft Office\root\Office16\EXCEL.EXE"), $"\"{csv}\""),
             new("Paint", "mspaint.exe", ""),
             new("Terminal", "wt.exe", ""),
-            new("Instellingen", "ms-settings:", ""),
-            new("Configuratiescherm", "control.exe", ""),
-            new("Taakbeheer", "taskmgr.exe", ""),
+            new("Settings", "ms-settings:", ""),
+            new("ControlPanel", "control.exe", ""),
+            new("TaskManager", "taskmgr.exe", ""),
         };
 
         var results = new List<Result>();
@@ -82,25 +82,25 @@ static class Probe
         string report = Report(results);
         Console.WriteLine();
         Console.WriteLine(report);
-        string path = Path.Combine(logDir, $"probe-resultaten-{DateTime.Now:yyyyMMdd-HHmmss}.md");
+        string path = Path.Combine(logDir, $"probe-results-{DateTime.Now:yyyyMMdd-HHmmss}.md");
         File.WriteAllText(path, report, new UTF8Encoding(false));
-        Console.WriteLine("Resultaten opgeslagen: " + path);
+        Console.WriteLine("Results saved: " + path);
         return 0;
     }
 
     static Result RunCase(Case c)
     {
         var res = new Result { App = c.Name };
-        if (Path.IsPathRooted(c.Exe) && !File.Exists(c.Exe)) { res.Note = "niet geïnstalleerd"; return res; }
+        if (Path.IsPathRooted(c.Exe) && !File.Exists(c.Exe)) { res.Note = "not installed"; return res; }
 
         Native.GetCursorPos(out var originalCursor);
         var before = TopWindows();
-        if (realMouse) Native.SetCursorPos(z1.Center.X, z1.Center.Y); // nieuw venster hoort in zone 2 te komen
+        if (realMouse) Native.SetCursorPos(z1.Center.X, z1.Center.Y); // the new window should end up in zone 2
         try { Process.Start(new ProcessStartInfo(c.Exe, c.Args) { UseShellExecute = true }); }
-        catch (Exception ex) { res.Note = "starten mislukt: " + ex.Message; return res; }
+        catch (Exception ex) { res.Note = "start failed: " + ex.Message; return res; }
 
         IntPtr w = WaitForNewWindow(before, 25000);
-        if (w == IntPtr.Zero) { res.Note = "geen nieuw venster gevonden"; return res; }
+        if (w == IntPtr.Zero) { res.Note = "no new window found"; return res; }
         Thread.Sleep(2500);
         res.Window = Native.Describe(w);
 
@@ -108,20 +108,20 @@ static class Probe
         {
             var f = Native.Frame(w);
             bool inZone2 = engine.IsTracked(w) ? InZone(w, z1) : f.Left >= z1.Left - 8 && f.Right <= z1.Right + 8;
-            res.Steps.Add(("Nieuw venster opent in zone van de muis (zone 2)", inZone2 ? "OK" : "MISLUKT: " + State(w)));
+            res.Steps.Add(("New window opens in the mouse's zone (zone 2)", inZone2 ? "OK" : "FAILED: " + State(w)));
             Native.SetCursorPos(originalCursor.X, originalCursor.Y);
         }
         else
         {
-            res.Steps.Add(("Opent gemaximaliseerd", engine.IsTracked(w) ? "ja, en in zone gezet" : Native.IsZoomed(w) ? "ja, maar NIET in zone gezet" : "nee, normaal venster"));
+            res.Steps.Add(("Opens maximized", engine.IsTracked(w) ? "yes, and placed in the zone" : Native.IsZoomed(w) ? "yes, but NOT placed in the zone" : "no, normal window"));
         }
 
         try { RunSteps(w, res); }
-        catch (Exception ex) { res.Note += " Fout: " + ex.Message; }
+        catch (Exception ex) { res.Note += " Error: " + ex.Message; }
 
         res.Latency = engine.MaxLatency(w);
         Native.PostMessage(w, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-        if (!WaitFor(() => !Native.IsWindow(w), 10000)) res.Note += " Venster bleef open na sluiten.";
+        if (!WaitFor(() => !Native.IsWindow(w), 10000)) res.Note += " Window stayed open after closing.";
         engine.Forget(w);
         return res;
     }
@@ -129,49 +129,49 @@ static class Probe
     static void RunSteps(IntPtr w, Result res)
     {
         var start0 = Place(w, z0);
-        Step(res, "Knop: maximaliseren in zone 1", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => InZone(w, z0));
-        Step(res, "Knop nogmaals: terugzetten", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => AtRect(w, start0));
-        Step(res, "Dubbelklik titelbalk (bericht): maximaliseren", w, () => PostCaptionDoubleClick(w), () => InZone(w, z0));
-        Step(res, "Dubbelklik nogmaals: terugzetten", w, () => PostCaptionDoubleClick(w), () => AtRect(w, start0));
+        Step(res, "Button: maximize in zone 1", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => InZone(w, z0));
+        Step(res, "Button again: restore", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => AtRect(w, start0));
+        Step(res, "Title bar double-click (message): maximize", w, () => PostCaptionDoubleClick(w), () => InZone(w, z0));
+        Step(res, "Double-click again: restore", w, () => PostCaptionDoubleClick(w), () => AtRect(w, start0));
 
         var start1 = Place(w, z1);
-        Step(res, "Knop in zone 2: maximaliseren", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => InZone(w, z1));
-        Step(res, "Knop in zone 2: terugzetten", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => AtRect(w, start1));
+        Step(res, "Button in zone 2: maximize", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => InZone(w, z1));
+        Step(res, "Button in zone 2: restore", w, () => Post(w, WM_SYSCOMMAND, SC_MAXIMIZE), () => AtRect(w, start1));
 
         if (!BringToFront(w))
         {
-            res.Steps.Add(("Toetsenbord", "overgeslagen: testvenster kreeg geen focus"));
+            res.Steps.Add(("Keyboard", "skipped: the test window didn't get focus"));
         }
         else
         {
-            Step(res, "Win+Omhoog: maximaliseren in zone 2", w, () => SafeWinArrow(w, 0x26), () => InZone(w, z1));
-            Step(res, "Win+Omhoog nogmaals: blijft gemaximaliseerd", w, () => SafeWinArrow(w, 0x26), () => { Thread.Sleep(700); return InZone(w, z1); });
-            Step(res, "Win+Links: gemaximaliseerd naar zone 1", w, () => SafeWinArrow(w, 0x25), () => InZone(w, z0));
-            Step(res, "Win+Omlaag: terugzetten (niet minimaliseren)", w, () => SafeWinArrow(w, 0x28), () => !engine.IsTracked(w) && !Native.IsIconic(w) && !Native.IsZoomed(w));
+            Step(res, "Win+Up: maximize in zone 2", w, () => SafeWinArrow(w, 0x26), () => InZone(w, z1));
+            Step(res, "Win+Up again: stays maximized", w, () => SafeWinArrow(w, 0x26), () => { Thread.Sleep(700); return InZone(w, z1); });
+            Step(res, "Win+Left: maximized to zone 1", w, () => SafeWinArrow(w, 0x25), () => InZone(w, z0));
+            Step(res, "Win+Down: restore (not minimize)", w, () => SafeWinArrow(w, 0x28), () => !engine.IsTracked(w) && !Native.IsIconic(w) && !Native.IsZoomed(w));
             var placed = Place(w, z1);
             var expected = Geometry.MoveBetween(Native.Frame(w), z1, z0);
-            Step(res, "Win+Links: normaal venster naar zone 1", w, () => SafeWinArrow(w, 0x25), () => Native.Frame(w).Near(expected, 3));
-            Step(res, "Win+Shift+Rechts: terug naar zone 2", w, () => SafeWinArrow(w, 0x27, shift: true), () => Native.WindowRect(w).Near(placed, 3));
+            Step(res, "Win+Left: normal window to zone 1", w, () => SafeWinArrow(w, 0x25), () => Native.Frame(w).Near(expected, 3));
+            Step(res, "Win+Shift+Right: back to zone 2", w, () => SafeWinArrow(w, 0x27, shift: true), () => Native.WindowRect(w).Near(placed, 3));
         }
 
         if (realMouse) RealMouseSteps(w, res);
     }
 
-    // ---------------------------------------------------------------- echte muis
+    // ---------------------------------------------------------------- real mouse
 
     static void RealMouseSteps(IntPtr w, Result res)
     {
         Native.GetCursorPos(out var original);
         try
         {
-            if (!BringToFront(w)) { res.Steps.Add(("Echte muis", "overgeslagen: testvenster kreeg geen focus")); return; }
+            if (!BringToFront(w)) { res.Steps.Add(("Real mouse", "skipped: the test window didn't get focus")); return; }
             var s = Place(w, z1);
             POINT p = default, end = default;
 
-            Step(res, "Echte muis: dubbelklik titelbalk, maximaliseren in zone 2", w,
+            Step(res, "Real mouse: title bar double-click, maximize in zone 2", w,
                 () => CaptionPoint(w, out p) && RealDoubleClick(w, p), () => InZone(w, z1));
 
-            Step(res, "Echte muis: wegslepen, oude grootte met muis op titelbalk", w, () =>
+            Step(res, "Real mouse: drag away, old size with the mouse on the title bar", w, () =>
             {
                 if (!InZone(w, z1))
                 {
@@ -191,7 +191,7 @@ static class Probe
                 return size && cursorOnTop && !engine.IsTracked(w) && !Native.IsZoomed(w);
             });
 
-            Step(res, "Echte muis: naar bovenrand slepen, maximaliseren in zone 1", w, () =>
+            Step(res, "Real mouse: drag to the top edge, maximize in zone 1", w, () =>
             {
                 if (!CaptionPoint(w, out p)) return false;
                 return RealDrag(w, p, new POINT(z0.Center.X, engine.Layout.Monitor!.Bounds.Top), 600);
@@ -259,18 +259,18 @@ static class Probe
         return true;
     }
 
-    // ---------------------------------------------------------------- hulpfuncties
+    // ---------------------------------------------------------------- helpers
 
     static bool Post(IntPtr w, uint msg, IntPtr wParam) => Native.PostMessage(w, msg, wParam, IntPtr.Zero);
 
     static void Step(Result res, string name, IntPtr w, Func<bool> act, Func<bool> check)
     {
         string outcome;
-        if (!act()) outcome = "overgeslagen: actie kon niet veilig worden uitgevoerd";
+        if (!act()) outcome = "skipped: the action couldn't be done safely";
         else
         {
             var sw = Stopwatch.StartNew();
-            outcome = WaitFor(check, 3000) ? $"OK ({sw.ElapsedMilliseconds} ms)" : "MISLUKT: " + State(w);
+            outcome = WaitFor(check, 3000) ? $"OK ({sw.ElapsedMilliseconds} ms)" : "FAILED: " + State(w);
         }
         Log.Write($"   {name}: {outcome}");
         res.Steps.Add((name, outcome));
@@ -280,9 +280,9 @@ static class Probe
     static string State(IntPtr w)
     {
         IntPtr fg = Native.GetForegroundWindow();
-        return $"kader {Native.Frame(w)}, venster {Native.WindowRect(w)}, echt gemaximaliseerd={Native.IsZoomed(w)}, " +
-               $"zone-gemaximaliseerd={engine.IsTracked(w)}, geminimaliseerd={Native.IsIconic(w)}, " +
-               $"voorgrond={(fg == IntPtr.Zero ? "geen" : Native.Describe(fg))}{(Native.GetAncestor(fg, Native.GA_ROOTOWNER) == w ? " (testvenster)" : "")}";
+        return $"frame {Native.Frame(w)}, window {Native.WindowRect(w)}, truly maximized={Native.IsZoomed(w)}, " +
+               $"zone-maximized={engine.IsTracked(w)}, minimized={Native.IsIconic(w)}, " +
+               $"foreground={(fg == IntPtr.Zero ? "none" : Native.Describe(fg))}{(Native.GetAncestor(fg, Native.GA_ROOTOWNER) == w ? " (test window)" : "")}";
     }
 
     static RECT Place(IntPtr w, RECT zone)
@@ -372,19 +372,19 @@ static class Probe
     static string Report(List<Result> results)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# ZoneProbe: automatische testresultaten");
+        sb.AppendLine("# ZoneProbe: automated test results");
         sb.AppendLine();
-        sb.AppendLine($"Datum: {DateTime.Now:yyyy-MM-dd HH:mm}. Zones: {z0} en {z1}. Echte muis: {(realMouse ? "ja" : "nee")}.");
+        sb.AppendLine($"Date: {DateTime.Now:yyyy-MM-dd HH:mm}. Zones: {z0} and {z1}. Real mouse: {(realMouse ? "yes" : "no")}.");
         int ok = results.Sum(r => r.Steps.Count(s => s.Outcome.StartsWith("OK")));
-        int total = results.Sum(r => r.Steps.Count(s => s.Outcome.StartsWith("OK") || s.Outcome.StartsWith("MISLUKT")));
-        sb.AppendLine($"Geslaagd: {ok} van {total} gecontroleerde stappen.");
+        int total = results.Sum(r => r.Steps.Count(s => s.Outcome.StartsWith("OK") || s.Outcome.StartsWith("FAILED")));
+        sb.AppendLine($"Passed: {ok} of {total} checked steps.");
         foreach (var r in results)
         {
             sb.AppendLine();
             sb.AppendLine($"## {r.App}{(r.Window.Length > 0 ? $" ({r.Window})" : "")}");
-            if (r.Note.Length > 0) sb.AppendLine("Opmerking: " + r.Note.Trim());
+            if (r.Note.Length > 0) sb.AppendLine("Note: " + r.Note.Trim());
             foreach (var (step, outcome) in r.Steps) sb.AppendLine($"- {step}: {outcome}");
-            if (r.Latency >= 0) sb.AppendLine($"- Langste tijd volledig gemaximaliseerd zichtbaar: ~{r.Latency} ms");
+            if (r.Latency >= 0) sb.AppendLine($"- Longest time visibly maximized across the whole screen: ~{r.Latency} ms");
         }
         return sb.ToString();
     }

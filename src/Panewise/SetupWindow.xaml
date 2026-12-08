@@ -20,7 +20,7 @@
         <ui:TitleBar Grid.Row="0" Title="{l:Tr Setup.Title}" ShowMaximize="False" ShowMinimize="False" />
 
         <Grid Grid.Row="1" Margin="36,12,36,0">
-            <!-- Stap 1: scherm -->
+            <!-- Step 1: screen -->
             <StackPanel x:Name="StepMonitor">
                 <TextBlock Text="{l:Tr Setup.Step1}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{l:Tr Setup.WhichMonitor}" FontSize="24" FontWeight="SemiBold" Margin="0,4,0,8" />
@@ -29,7 +29,7 @@
                 <StackPanel x:Name="MonitorList" />
             </StackPanel>
 
-            <!-- Stap 2: indeling -->
+            <!-- Step 2: layout -->
             <StackPanel x:Name="StepLayout" Visibility="Collapsed">
                 <TextBlock Text="{l:Tr Setup.Step2}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{l:Tr Setup.ChooseLayout}" FontSize="24" FontWeight="SemiBold" Margin="0,4,0,8" />

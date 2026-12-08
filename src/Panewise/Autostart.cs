@@ -6,9 +6,9 @@ using Panewise.Core;
 namespace Panewise;
 
 /// <summary>
-/// Starten met Windows, alleen op verzoek van de gebruiker. Gewoon via de Run-sleutel van de huidige gebruiker.
-/// Met beheerdersrechten via een geplande taak bij aanmelden ("hoogste bevoegdheden"), zodat Windows niet bij elke
-/// aanmelding om toestemming vraagt.
+/// Starting with Windows, only when the user asks for it. Normally through the current user's Run key.
+/// With administrator rights through a scheduled task at sign-in ("highest privileges"), so Windows doesn't ask
+/// for permission at every sign-in.
 /// </summary>
 static class Autostart
 {
@@ -31,7 +31,7 @@ static class Autostart
 
     public static bool TaskEnabled => taskCache ??= Schtasks($"/Query /TN \"{TaskName}\"") == 0;
 
-    /// <summary>Aan of uit. Met elevated: true wordt het een geplande taak (lukt alleen met beheerdersrechten).</summary>
+    /// <summary>On or off. With elevated: true it becomes a scheduled task (only works with administrator rights).</summary>
     public static void Set(bool enabled, bool elevated, string? exePath = null)
     {
         exePath ??= Environment.ProcessPath;
@@ -49,7 +49,7 @@ static class Autostart
         else key.DeleteValue(ValueName, throwOnMissingValue: false);
         if (TaskEnabled && (Native.IsElevated || !enabled))
         {
-            // Een taak met hoogste bevoegdheden kan alleen met beheerdersrechten worden verwijderd.
+            // A task with highest privileges can only be removed with administrator rights.
             Schtasks($"/Delete /TN \"{TaskName}\" /F");
             taskCache = null;
         }

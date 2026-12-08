@@ -7,14 +7,14 @@
 <p align="center"><strong>One screen. As many monitors as you want.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/nserweb/panewise/releases/download/v0.1.0-beta/Panewise-Setup-0.1.0-beta.exe">Download the beta</a> ·
+  <a href="https://github.com/nserweb/panewise/releases/download/v0.2.0-beta/Panewise-Setup-0.2.0-beta.exe">Download the beta</a> ·
   <a href="https://nserweb.github.io/panewise/">Website</a> ·
   <a href="https://github.com/nserweb/panewise/issues">Feedback</a>
 </p>
 
 Panewise splits one big or ultrawide display into virtual monitors on Windows. A window maximizes inside its own zone instead of across the whole screen, <kbd>Win</kbd>+<kbd>←</kbd>/<kbd>→</kbd> moves it between zones, and every zone can have its own Windows 11-style taskbar. Your other displays stay exactly as they are.
 
-> **Beta.** This is the first public beta (0.1.0). It works well day to day, but expect rough edges. Please report anything odd in [Issues](https://github.com/nserweb/panewise/issues).
+> **Beta.** This is a public beta (0.2.0). It works well day to day, but expect rough edges. Please report anything odd in [Issues](https://github.com/nserweb/panewise/issues).
 
 ## Features
 
@@ -48,13 +48,13 @@ Panewise splits one big or ultrawide display into virtual monitors on Windows. A
 
 ## Install
 
-1. Download [`Panewise-Setup-0.1.0-beta.exe`](https://github.com/nserweb/panewise/releases/download/v0.1.0-beta/Panewise-Setup-0.1.0-beta.exe) (69 MB, self-contained: no .NET needed).
+1. Download [`Panewise-Setup-0.2.0-beta.exe`](https://github.com/nserweb/panewise/releases/download/v0.2.0-beta/Panewise-Setup-0.2.0-beta.exe) (69 MB, self-contained: no .NET needed).
 2. Run it and click **Install**.
    - Panewise installs for your Windows account only, without administrator rights, to `%LocalAppData%\Programs\Panewise`.
    - You choose whether it starts with Windows and whether you get a desktop shortcut.
 3. A short wizard asks which screen to split and how. After that, Panewise lives in the system tray.
 
-**SmartScreen warning?** The beta isn't code-signed yet, so Windows may say *"Windows protected your PC"*. Click **More info** and then **Run anyway**. To verify the download, compare `Get-FileHash .\Panewise-Setup-0.1.0-beta.exe` with the SHA-256 on the [release page](https://github.com/nserweb/panewise/releases/tag/v0.1.0-beta).
+**SmartScreen warning?** The beta isn't code-signed yet, so Windows may say *"Windows protected your PC"*. Click **More info** and then **Run anyway**. To verify the download, compare `Get-FileHash .\Panewise-Setup-0.2.0-beta.exe` with the SHA-256 on the [release page](https://github.com/nserweb/panewise/releases/tag/v0.2.0-beta).
 
 **Updating:** run a newer setup file. It closes the running Panewise, replaces it and keeps your settings.
 
@@ -89,17 +89,20 @@ Requirements: Windows 11, 64-bit. Windows 10 may work but hasn't been tested in 
 
 ### Settings file and logs
 
-- **Settings file:** `%AppData%\Panewise\settings.json`. You can edit it by hand; `//` comments are allowed, and changes apply as soon as you save. If the file contains an error, the previous settings stay active and Panewise tells you. The JSON keys are still in Dutch in this beta (for example `indelingen` = layouts and `vakken` = zones).
+- **Settings file:** `%AppData%\Panewise\settings.json`. You can edit it by hand; `//` comments are allowed, and changes apply as soon as you save. If the file contains an error, the previous settings stay active and Panewise tells you. Files from 0.1.0 are converted automatically the first time 0.2.0 starts; the original is kept as `settings.before-0.2.json`.
 - **Logs:** `%LocalAppData%\Panewise\logs`. They are removed after 7 days.
 
 ### Command line
 
 | Option | Effect |
 |---|---|
-| `Panewise.exe --afsluiten` | Quit a running Panewise and restore the Windows taskbar |
-| `Panewise.exe --instellingenmap <folder>` | Use a different settings folder (handy for testing) |
+| `Panewise.exe --quit` | Quit a running Panewise and restore the Windows taskbar |
+| `Panewise.exe --settings-dir <folder>` | Use a different settings folder (handy for testing) |
 | `Panewise.exe --install` | Show the installer |
 | `Panewise.exe --uninstall [--quiet]` | Uninstall |
+| `Panewise.exe --no-admin` | Start once without administrator rights, even if administrator mode is on |
+
+The Dutch option names from 0.1.0 (`--afsluiten`, `--instellingenmap`, `--zonder-rechten`) still work.
 
 ## Building from source
 
@@ -127,18 +130,18 @@ To build the installer, run the script below. It produces a single self-containe
 ### Tests
 
 ```powershell
-dotnet run --project tools\ZoneProbe -c Release -- zelftest
+dotnet run --project tools\ZoneProbe -c Release -- selftest
 ```
 
-- `zelftest` (self-test) covers:
+- `selftest` covers:
   - layout maths and the layout editor;
   - settings, including migration of older formats;
   - texts in both languages;
   - display selection.
 
   It opens no windows.
-- `probe [--muis] [app …]` opens real apps and checks maximize, restore and <kbd>Win</kbd>+arrows with the real engine. Quit Panewise first and don't use the PC while it runs. Results go to `tools/ZoneProbe/logs`.
-  - `--muis` also uses real mouse moves, so it moves your mouse.
+- `probe [--mouse] [app …]` opens real apps and checks maximize, restore and <kbd>Win</kbd>+arrows with the real engine. Quit Panewise first and don't use the PC while it runs. Results go to `tools/ZoneProbe/logs`.
+  - `--mouse` also uses real mouse moves, so it moves your mouse.
 - `appcheck` checks the divider lines of a running Panewise.
 
 ## Known limitations
@@ -147,7 +150,6 @@ dotnet run --project tools\ZoneProbe -c Release -- zelftest
 - Zone taskbars don't show other apps' tray icons, widgets, Copilot, jump lists or badges.
 - Dark mode, a taskbar at the top and displays with different scaling have had less testing.
 - Administrator mode has had only limited real-world testing.
-- Code comments, settings keys and command-line options are still in Dutch.
 
 ## About
 

@@ -10,10 +10,10 @@ using Panewise.Core;
 namespace Panewise;
 
 /// <summary>
-/// Installeren en verwijderen, zonder apart installatieprogramma: het gepubliceerde Panewise-Setup-….exe ís de app.
-/// Gestart onder een naam met "setup" (of met --install) toont het het installatievenster; het kopieert zichzelf naar
-/// %LocalAppData%\Programs\Panewise, maakt snelkoppelingen en meldt zich bij Windows aan onder Apps (alleen voor deze
-/// gebruiker, dus zonder beheerdersrechten). Verwijderen gaat via Windows-instellingen › Apps (--uninstall).
+/// Install and uninstall without a separate installer: the published Panewise-Setup-….exe is the app itself.
+/// Started under a name containing "setup" (or with --install), it shows the installer window; it copies itself to
+/// %LocalAppData%\Programs\Panewise, creates shortcuts and registers with Windows under Apps (for this user
+/// only, so without administrator rights). Uninstalling goes through Windows Settings › Apps (--uninstall).
 /// </summary>
 static class Installer
 {
@@ -38,7 +38,7 @@ static class Installer
     static string DesktopLink =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Panewise.lnk");
 
-    /// <summary>Gestart als installatieprogramma: met --install, of een bestandsnaam met "setup" erin.</summary>
+    /// <summary>Started as the installer: with --install, or with "setup" in the file name.</summary>
     public static bool IsSetup(string[] args)
     {
         if (args.Contains("--install")) return true;
@@ -47,7 +47,7 @@ static class Installer
             && !string.Equals(Path.GetFullPath(Environment.ProcessPath ?? ""), InstalledExe, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>De geïnstalleerde versie, of null als Panewise niet is geïnstalleerd.</summary>
+    /// <summary>The installed version, or null if Panewise isn't installed.</summary>
     public static string? InstalledVersion()
     {
         if (!File.Exists(InstalledExe)) return null;
@@ -57,7 +57,7 @@ static class Installer
 
     public static bool HasDesktopLink => File.Exists(DesktopLink);
 
-    // ---------------------------------------------------------------- installeren
+    // ---------------------------------------------------------------- install
 
     public static void Install(bool autostart, bool desktopShortcut)
     {
@@ -73,20 +73,20 @@ static class Installer
         RemoveLegacy();
         if (autostart)
         {
-            // Draaide Panewise al met beheerdersrechten via een geplande taak, dan die laten staan.
+            // If Panewise already ran with administrator rights through a scheduled task, keep that.
             if (!Autostart.TaskEnabled) Autostart.Set(true, elevated: false, exePath: InstalledExe);
         }
         else Autostart.Set(false, elevated: false);
 
         Register(new FileInfo(InstalledExe).Length);
-        Log.Write($"Panewise {DisplayVersion} geïnstalleerd.");
+        Log.Write($"Panewise {DisplayVersion} installed.");
     }
 
-    /// <summary>Start de geïnstalleerde app (als gewone gebruiker).</summary>
+    /// <summary>Starts the installed app (as a normal user).</summary>
     public static void LaunchInstalled()
     {
         try { Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true, WorkingDirectory = InstallDir }); }
-        catch (Exception ex) { Log.Write("Starten na installeren mislukt: " + ex.GetType().Name); }
+        catch (Exception ex) { Log.Write("Starting after install failed: " + ex.GetType().Name); }
     }
 
     static void Register(long size)
@@ -107,7 +107,7 @@ static class Installer
         key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
     }
 
-    /// <summary>Resten van de versie die nog "Monitor Optimizer" heette.</summary>
+    /// <summary>Leftovers of the version that was still called "Monitor Optimizer".</summary>
     static void RemoveLegacy()
     {
         try
@@ -146,18 +146,20 @@ static class Installer
             link.Description = Text.Get("Install.Tagline");
             link.Save();
         }
-        catch (Exception ex) { Log.Write("Snelkoppeling maken mislukt: " + ex.GetType().Name); }
+        catch (Exception ex) { Log.Write("Creating shortcut failed: " + ex.GetType().Name); }
     }
 
     /// <summary>
-    /// Laat een draaiende Panewise (of de oudere Monitor Optimizer) netjes stoppen, zodat de Windows-taakbalk wordt
-    /// hersteld en het bestand vrijkomt. Gooit een melding als dat niet lukt.
+    /// Asks a running Panewise (or the older Monitor Optimizer) to stop cleanly, so the Windows taskbar is
+    /// restored and the file is released. Throws a message if that fails.
     /// </summary>
     static void StopRunning()
     {
         int self = Environment.ProcessId;
         bool Running() => Process.GetProcessesByName("Panewise").Concat(Process.GetProcessesByName("MonitorOptimizer")).Any(p => p.Id != self);
         if (!Running()) return;
+        NamedObjects.Signal(App.ExitEventName);
+        // Versions before 0.2, including the one still called "Monitor Optimizer".
         NamedObjects.Signal(@"Local\panewise-afsluiten");
         NamedObjects.Signal(@"Local\monitoroptimizer-afsluiten");
         var sw = Stopwatch.StartNew();
@@ -165,7 +167,7 @@ static class Installer
         if (Running()) throw new InvalidOperationException(Text.Get("Install.StillRunning"));
     }
 
-    // ---------------------------------------------------------------- verwijderen
+    // ---------------------------------------------------------------- uninstall
 
     public static void Uninstall(bool quiet)
     {
@@ -195,7 +197,7 @@ static class Installer
 
         if (!quiet) MessageBox.Show(Text.Get("Uninstall.Done"), title, MessageBoxButton.OK, MessageBoxImage.Information);
 
-        // De map met dit programma zelf kan pas weg als het is afgesloten: dat doet een verborgen opdrachtprompt even later.
+        // The folder with this program can only go once it has exited: a hidden command prompt does that a moment later.
         string dir = InstallDir;
         if (Directory.Exists(dir))
         {

@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Panewise.Core;
 
-/// <summary>Eenvoudig logboek. Schrijft geen venstertitels of andere inhoud van vensters.</summary>
+/// <summary>A simple log. Never writes window titles or other window content.</summary>
 public static class Log
 {
     static readonly object Gate = new();

@@ -16,8 +16,8 @@ using TextBox = Wpf.Ui.Controls.TextBox;
 namespace Panewise;
 
 /// <summary>
-/// Het instellingenvenster: indelingen samenstellen, taakbalken bouwen en alles fijn afstellen. Elke wijziging werkt
-/// direct; er is geen knop "Opslaan". Klopt iets niet (bijvoorbeeld een dubbele naam), dan blijft de vorige versie actief.
+/// The settings window: compose layouts, build taskbars and fine-tune everything. Every change applies
+/// immediately; there is no Save button. If something is wrong (for example a duplicate name), the previous version stays active.
 /// </summary>
 public partial class SettingsWindow : FluentWindow
 {
@@ -31,7 +31,7 @@ public partial class SettingsWindow : FluentWindow
     AppSettings working;
     string editing;
     bool loading;
-    /// <summary>Pas waar na het opbouwen: WPF roept wijzig-events al aan tijdens InitializeComponent.</summary>
+    /// <summary>Only true after building: WPF already raises change events during InitializeComponent.</summary>
     bool built;
     DispatcherTimer? resetConfirm;
 
@@ -153,7 +153,7 @@ public partial class SettingsWindow : FluentWindow
         foreach (var (button, style) in styleButtons) button.IsChecked = style == (t.IsWindows11 ? TaskbarSettings.StyleWindows11 : TaskbarSettings.StyleCompact);
         BarStart.IsChecked = t.StartButton;
         BarSearch.IsChecked = t.Search;
-        SelectByTag(BarSearchKind, t.SearchBox ? "vak" : "pictogram");
+        SelectByTag(BarSearchKind, t.SearchBox ? "box" : "icon");
         BarSearchKind.IsEnabled = t.Search;
         BarTaskView.IsChecked = t.TaskView;
         BarPinned.IsChecked = t.PinnedApps;
@@ -176,7 +176,7 @@ public partial class SettingsWindow : FluentWindow
         barPreview.Apply(t, FreeZone.TaskbarBottom, t.Height);
         barPreview.UpdateClock(DateTime.Now);
         barPreview.UpdateStatus(new StatusInfo(SystemStatus.Network(), SystemStatus.Volume(), SystemStatus.Battery()));
-        // Echte vensters als voorbeeld: de geopende apps op het verdeelde scherm.
+        // Real windows as the example: the open apps on the split screen.
         var layout = app.CurrentLayout;
         if (layout.Active && layout.Monitor is not null)
             barPreview.SetWindows(WindowCatalog.Snapshot(layout.Monitor.Handle, [layout.Monitor.Bounds]).Take(6).ToList());
@@ -216,7 +216,7 @@ public partial class SettingsWindow : FluentWindow
         TaskbarHeightText.Text = $"{TaskbarHeight.Value:0} px";
     }
 
-    // ---------------------------------------------------------------- indelingen
+    // ---------------------------------------------------------------- layouts
 
     void RefreshChips()
     {
@@ -251,7 +251,7 @@ public partial class SettingsWindow : FluentWindow
             LayoutChips.Children.Add(chip);
         }
 
-        // Nieuwe indeling: direct een leeg scherm om zelf in te delen.
+        // New layout: straight to an empty screen to divide yourself.
         var add = ActionChip(SymbolRegular.Add24, Text.Get("Layout.New"), Text.Get("Layouts.NewTip"));
         add.Click += (_, _) => AddLayout(ZoneLayout.Create(Text.Get("Layout.New"), [FreeZone.Of(0, 0, 1, 1)]));
         add.IsEnabled = working.Layouts.Count < 50;
@@ -424,20 +424,20 @@ public partial class SettingsWindow : FluentWindow
         switch (command)
         {
             case "toevoegen": editor.AddZone(); break;
-            case "naast": editor.SplitSelected(true); break;
-            case "onder": editor.SplitSelected(false); break;
+            case "split-side": editor.SplitSelected(true); break;
+            case "split-stacked": editor.SplitSelected(false); break;
             case "verwijderen": editor.RemoveSelected(); break;
             case "ongedaan": editor.Undo(); break;
-            case "taakbalk-geen": editor.SetTaskbar(null); break;
-            case "taakbalk-onder": editor.SetTaskbar(FreeZone.TaskbarBottom); break;
-            case "taakbalk-boven": editor.SetTaskbar(FreeZone.TaskbarTop); break;
+            case "taskbar-none": editor.SetTaskbar(null); break;
+            case "taskbar-bottom": editor.SetTaskbar(FreeZone.TaskbarBottom); break;
+            case "taskbar-top": editor.SetTaskbar(FreeZone.TaskbarTop); break;
         }
         RefreshTexts();
     }
 
     void AddZone_Click(object sender, RoutedEventArgs e) => RunEditorCommand("toevoegen");
-    void SplitColumns_Click(object sender, RoutedEventArgs e) => RunEditorCommand("naast");
-    void SplitRows_Click(object sender, RoutedEventArgs e) => RunEditorCommand("onder");
+    void SplitColumns_Click(object sender, RoutedEventArgs e) => RunEditorCommand("split-side");
+    void SplitRows_Click(object sender, RoutedEventArgs e) => RunEditorCommand("split-stacked");
     void RemoveZone_Click(object sender, RoutedEventArgs e) => RunEditorCommand("verwijderen");
     void Undo_Click(object sender, RoutedEventArgs e) => RunEditorCommand("ongedaan");
     void ShowOnScreen_Click(object sender, RoutedEventArgs e) => app.PreviewLayout(EditingLayout, working);
@@ -465,7 +465,7 @@ public partial class SettingsWindow : FluentWindow
     {
         if (!built || loading || ZoneTaskbarChoice.SelectedItem is not ComboBoxItem item) return;
         string tag = (string)item.Tag;
-        RunEditorCommand(tag == "" ? "taakbalk-geen" : "taakbalk-" + tag);
+        RunEditorCommand(tag == "" ? "taskbar-none" : "taskbar-" + tag);
     }
 
     void WindowsTaskbarMode_Changed(object sender, SelectionChangedEventArgs e)
@@ -477,7 +477,7 @@ public partial class SettingsWindow : FluentWindow
         ScheduleCommit(0);
     }
 
-    // ---------------------------------------------------------------- scherm
+    // ---------------------------------------------------------------- screen
 
     void RefreshMonitors()
     {
@@ -516,7 +516,7 @@ public partial class SettingsWindow : FluentWindow
         }
     }
 
-    // ---------------------------------------------------------------- taakbalk bouwen
+    // ---------------------------------------------------------------- building the taskbar
 
     void BuildStyleChoices()
     {
@@ -529,7 +529,7 @@ public partial class SettingsWindow : FluentWindow
             var sample = new TaskbarView(preview: true) { Height = 40, Width = 250, ClipToBounds = true };
             var preset = TaskbarSettings.Preset(style);
             preset.Height = 40;
-            preset.TaskView = false; // past anders niet in het kleine voorbeeld
+            preset.TaskView = false; // otherwise it doesn't fit in the small preview
             sample.Apply(preset, FreeZone.TaskbarBottom, 40);
             sample.UpdateClock(DateTime.Now);
             sample.UpdateStatus(new StatusInfo(SystemStatus.NetworkKind.Wireless, (0.5f, false), null));
@@ -552,7 +552,7 @@ public partial class SettingsWindow : FluentWindow
             button.Checked += (_, _) =>
             {
                 if (!built || loading) return;
-                // Een stijl kiezen zet de onderdelen op de standaard van die stijl; daarna is alles los aan te passen.
+                // Picking a style sets the parts to that style's defaults; after that, everything can be changed separately.
                 working.Taskbars = TaskbarSettings.Preset(chosen);
                 loading = true;
                 try { PopulateTaskbar(); UpdateValueLabels(); }
@@ -564,7 +564,7 @@ public partial class SettingsWindow : FluentWindow
         }
     }
 
-    // ---------------------------------------------------------------- eenvoudige instellingen
+    // ---------------------------------------------------------------- simple settings
 
     void Slider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -606,7 +606,7 @@ public partial class SettingsWindow : FluentWindow
         t.Height = (int)TaskbarHeight.Value;
         t.StartButton = BarStart.IsChecked == true;
         t.Search = BarSearch.IsChecked == true;
-        if (BarSearchKind.SelectedItem is ComboBoxItem searchKind) t.SearchBox = (string)searchKind.Tag == "vak";
+        if (BarSearchKind.SelectedItem is ComboBoxItem searchKind) t.SearchBox = (string)searchKind.Tag == "box";
         BarSearchKind.IsEnabled = t.Search;
         t.TaskView = BarTaskView.IsChecked == true;
         t.PinnedApps = BarPinned.IsChecked == true;
@@ -804,7 +804,7 @@ public partial class SettingsWindow : FluentWindow
         Populate();
     }
 
-    // ---------------------------------------------------------------- navigatie en vaste onderdelen
+    // ---------------------------------------------------------------- navigation and fixed parts
 
     void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

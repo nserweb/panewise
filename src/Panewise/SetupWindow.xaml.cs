@@ -12,19 +12,19 @@ using Geometry = Panewise.Core.Geometry;
 
 namespace Panewise;
 
-/// <summary>Eerste-startwizard: scherm kiezen, indeling kiezen, uitleg.</summary>
+/// <summary>First-run wizard: pick a screen, pick a layout, explanation.</summary>
 public partial class SetupWindow : FluentWindow
 {
     static Brush Accent => LayoutVisuals.Accent;
     static Brush AccentLight => LayoutVisuals.AccentLight;
 
     readonly List<(System.Windows.Controls.RadioButton Button, MonitorDescriptor Monitor)> monitorButtons = new();
-    /// <summary>Naam null: zelf samenstellen in de instellingen.</summary>
+    /// <summary>Name null: compose it yourself in the settings.</summary>
     readonly List<(System.Windows.Controls.RadioButton Button, string? Name)> layoutButtons = new();
     readonly string currentLayout;
     int step;
 
-    /// <summary>De gemaakte keuze, of null als het venster is gesloten zonder af te ronden.</summary>
+    /// <summary>The choice made, or null if the window was closed without finishing.</summary>
     public SetupResult? Result { get; private set; }
 
     public SetupWindow(IReadOnlyList<MonitorDescriptor> monitors, MonitorChoice? current, IReadOnlyList<ZoneLayout> layouts, string activeLayout)

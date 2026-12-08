@@ -41,7 +41,7 @@ public sealed class EngineOptions
         return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
     }
 
-    /// <summary>Het gebied dat wordt verdeeld: zonder Windows-taakbalk het hele scherm, anders het werkgebied.</summary>
+    /// <summary>The area that is split: without the Windows taskbar the whole screen, otherwise the work area.</summary>
     public static RECT AreaFor(MonitorDescriptor monitor, ZoneLayout layout) => layout.UsesFullScreen ? monitor.Bounds : monitor.Work;
 }
 
@@ -51,9 +51,9 @@ public sealed record EngineLayout(bool Active, string Status, MonitorDescriptor?
 }
 
 /// <summary>
-/// Laat vensters op het verdeelde scherm zich gedragen alsof elke zone een eigen monitor is.
-/// Alle Windows-hooks en vensterwijzigingen lopen via één eigen thread met berichtenlus.
-/// De aanpak voor werkgebiedcoördinaten en onzichtbare randen volgt het idee van PowerToys FancyZones (MIT).
+/// Makes windows on the split screen behave as if every zone were a monitor of its own.
+/// All Windows hooks and window changes run on one dedicated thread with a message loop.
+/// The approach to work-area coordinates and invisible borders follows the idea of PowerToys FancyZones (MIT).
 /// </summary>
 public sealed class WindowEngine : IDisposable
 {
@@ -75,9 +75,9 @@ public sealed class WindowEngine : IDisposable
 
     sealed class Tracked
     {
-        public RECT Saved;   // vensterrechthoek vóór het maximaliseren (schermcoördinaten)
+        public RECT Saved;   // window rectangle before maximizing (screen coordinates)
         public int Zone;
-        public RECT Applied; // vensterrechthoek na plaatsen in de zone
+        public RECT Applied; // window rectangle after placing it in the zone
     }
 
     readonly object sync = new();
@@ -86,7 +86,7 @@ public sealed class WindowEngine : IDisposable
     readonly ConcurrentQueue<Action> queue = new();
     readonly ManualResetEventSlim ready = new();
 
-    // Alleen op de engine-thread gebruikt
+    // Only used on the engine thread
     readonly Dictionary<IntPtr, List<int>> actionTicks = new();
     readonly HashSet<IntPtr> conflicts = new();
     readonly HashSet<IntPtr> inMoveSize = new();
@@ -110,13 +110,13 @@ public sealed class WindowEngine : IDisposable
     uint swallowedVk;
     bool fullscreen;
 
-    /// <summary>Indeling gewijzigd. Wordt aangeroepen op de engine-thread.</summary>
+    /// <summary>Layout changed. Called on the engine thread.</summary>
     public event Action<EngineLayout>? LayoutChanged;
-    /// <summary>Een app op volledig scherm staat wel of niet meer vooraan op het verdeelde scherm. Engine-thread.</summary>
+    /// <summary>A full-screen app is or is no longer in front on the split screen. Engine thread.</summary>
     public event Action<bool>? FullscreenChanged;
-    /// <summary>Win+Ctrl+Alt+cijfer: de gebruiker wil indeling nummer (0-based) gebruiken. Engine-thread.</summary>
+    /// <summary>Win+Ctrl+Alt+digit: the user wants layout number (0-based). Engine thread.</summary>
     public event Action<int>? LayoutHotkey;
-    /// <summary>Windows heeft een taakbalk weer zichtbaar gemaakt (voor "verbergen"). Engine-thread.</summary>
+    /// <summary>Windows showed a taskbar again (for "hidden"). Engine thread.</summary>
     public event Action<IntPtr>? ShellTaskbarShown;
 
     int windowsDirty = 1;
@@ -124,22 +124,22 @@ public sealed class WindowEngine : IDisposable
     readonly HashSet<string> elevatedReported = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Een venster van een app met administratorrechten werd gemaximaliseerd, maar Windows staat niet toe dat
-    /// Panewise het verplaatst. Eén keer per app.
+    /// A window of an app with administrator rights was maximized, but Windows doesn't allow
+    /// Panewise to move it. Once per app.
     /// </summary>
     public event Action<string>? ElevatedWindowSkipped;
     readonly Dictionary<IntPtr, bool> excludedCache = new();
 
-    /// <summary>Of er sinds de vorige vraag vensters zijn bijgekomen, verdwenen, verplaatst of van titel veranderd.</summary>
+    /// <summary>Whether windows were added, removed, moved or renamed since the previous call.</summary>
     public bool TakeWindowsChanged() => Interlocked.Exchange(ref windowsDirty, 0) == 1;
 
     public EngineLayout Layout { get { lock (sync) return layout; } }
 
     public void Start(EngineOptions startOptions)
     {
-        if (thread is not null) throw new InvalidOperationException("De engine draait al.");
+        if (thread is not null) throw new InvalidOperationException("The engine is already running.");
         options = startOptions;
-        thread = new Thread(Run) { IsBackground = true, Name = "Venster-engine" };
+        thread = new Thread(Run) { IsBackground = true, Name = "Window engine" };
         thread.Start();
         ready.Wait();
         Invoke(Configure);
@@ -147,7 +147,7 @@ public sealed class WindowEngine : IDisposable
 
     public void Apply(EngineOptions newOptions) => Invoke(() => { options = newOptions; Configure(); });
 
-    /// <summary>Opnieuw schermen uitlezen, bijvoorbeeld na aan- of afkoppelen of slaapstand.</summary>
+    /// <summary>Reads the screens again, for example after connecting or disconnecting, or after sleep.</summary>
     public void Reconfigure() => Invoke(Configure);
 
     public void Stop()
@@ -191,13 +191,13 @@ public sealed class WindowEngine : IDisposable
 
         winEventProc = OnWinEvent;
         keyProc = OnKey;
-        // Ook de eigen vensters (zoals het instellingenvenster) horen erbij; de eigen hulpvensters vallen af in OnWinEvent.
+        // Our own windows (such as the settings window) count too; our helper windows are filtered out in OnWinEvent.
         const uint flags = 0; // WINEVENT_OUTOFCONTEXT
         hookObject = Native.SetWinEventHook(EVENT_OBJECT_CREATE, EVENT_OBJECT_NAMECHANGE, IntPtr.Zero, winEventProc, 0, 0, flags);
         hookCloak = Native.SetWinEventHook(EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED, IntPtr.Zero, winEventProc, 0, 0, flags);
         hookSystem = Native.SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND, IntPtr.Zero, winEventProc, 0, 0, flags);
         hookKeyboard = Native.SetWindowsHookEx(13, keyProc, Native.GetModuleHandle(null), 0);
-        Log.Write($"Hooks actief: vensters={hookObject != IntPtr.Zero}, systeem={hookSystem != IntPtr.Zero}, toetsenbord={hookKeyboard != IntPtr.Zero}");
+        Log.Write($"Hooks active: windows={hookObject != IntPtr.Zero}, system={hookSystem != IntPtr.Zero}, keyboard={hookKeyboard != IntPtr.Zero}");
         ready.Set();
 
         while (Native.GetMessage(out msg, IntPtr.Zero, 0, 0) > 0)
@@ -222,7 +222,7 @@ public sealed class WindowEngine : IDisposable
     static void SafeRun(Action action)
     {
         try { action(); }
-        catch (Exception ex) { Log.Write("Fout in engine: " + ex); }
+        catch (Exception ex) { Log.Write("Error in engine: " + ex); }
     }
 
     // ---------------------------------------------------------------- configuratie
@@ -237,15 +237,15 @@ public sealed class WindowEngine : IDisposable
         else
         {
             var result = Geometry.Compute(EngineOptions.AreaFor(chosen, options.Layout), options.Layout, options.Gap, options.Margin, options.TaskbarHeight);
-            next = new EngineLayout(true, "actief", chosen, result.WindowRects, result, options.Layout);
+            next = new EngineLayout(true, "active", chosen, result.WindowRects, result, options.Layout);
         }
 
         lock (sync) layout = next;
         excludedCache.Clear();
         Interlocked.Exchange(ref windowsDirty, 1);
         Log.Write(next.Active
-            ? $"Indeling \"{options.Layout.Name}\" actief op {next.Monitor!.DeviceName} {next.Monitor.Bounds}: {string.Join(", ", next.Zones)}"
-            : $"Indeling niet actief: {next.Status}.");
+            ? $"Layout \"{options.Layout.Name}\" active on {next.Monitor!.DeviceName} {next.Monitor.Bounds}: {string.Join(", ", next.Zones)}"
+            : $"Layout not active: {next.Status}.");
 
         if (next.Active)
         {
@@ -256,7 +256,7 @@ public sealed class WindowEngine : IDisposable
         LayoutChanged?.Invoke(next);
     }
 
-    /// <summary>Zone-gemaximaliseerde vensters passend maken in de (nieuwe) zones.</summary>
+    /// <summary>Fits zone-maximized windows into the (new) zones.</summary>
     void Reflow()
     {
         List<KeyValuePair<IntPtr, Tracked>> items;
@@ -275,7 +275,7 @@ public sealed class WindowEngine : IDisposable
         }
     }
 
-    /// <summary>Vensters die al echt gemaximaliseerd op het verdeelde scherm staan, in hun zone zetten.</summary>
+    /// <summary>Puts windows that are already truly maximized on the split screen into their zone.</summary>
     void AdoptMaximizedWindows()
     {
         var list = new List<IntPtr>();
@@ -288,7 +288,7 @@ public sealed class WindowEngine : IDisposable
     void OnWinEvent(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint evThread, uint evTime)
     {
         if (hwnd == IntPtr.Zero) return;
-        // Eigen hulpvensters (taakbalken, scheidingslijnen, het oplichten van de vakken) negeren.
+        // Ignore our own helper windows (taskbars, dividers, the zone flash).
         if (Native.ProcessIdOf(hwnd) == ownProcessId && (Native.ExStyle(hwnd) & Native.WS_EX_TOOLWINDOW) != 0) return;
         if (ev == EVENT_SYSTEM_FOREGROUND)
         {
@@ -350,8 +350,8 @@ public sealed class WindowEngine : IDisposable
                 {
                     inMoveSize.Remove(hwnd);
                     dragStart.Remove(hwnd);
-                    // Een klik op de titelbalk (ook de eerste klik van een dubbelklik) start een sleepbeweging zonder
-                    // verplaatsing. Alleen een echte verplaatsing telt als slepen.
+                    // A click on the title bar (including the first click of a double-click) starts a drag without
+                    // movement. Only real movement counts as dragging.
                     var r = Native.WindowRect(hwnd);
                     if (moveStartRect.TryGetValue(hwnd, out var start) && (Native.IsZoomed(hwnd) || !r.Near(start, 0)))
                         lastMoveSizeEnd[hwnd] = Environment.TickCount;
@@ -366,15 +366,15 @@ public sealed class WindowEngine : IDisposable
     bool IsNew(IntPtr hwnd) => created.TryGetValue(hwnd, out int t) && Environment.TickCount - t < 5000;
 
     /// <summary>
-    /// Opent een nieuw venster gemaximaliseerd, dan komt het in de zone van de muis. Een venster dat al even normaal
-    /// in beeld stond en daarna wordt gemaximaliseerd, is een gewone keuze van de gebruiker: dat blijft in zijn eigen zone.
+    /// If a new window opens maximized, it goes to the zone under the mouse. A window that was shown normally
+    /// for a while and is then maximized is a normal user choice: it stays in its own zone.
     /// </summary>
     bool OpensMaximized(IntPtr hwnd) =>
         IsNew(hwnd) && (!shownNormal.TryGetValue(hwnd, out int t) || Environment.TickCount - t < 1000);
 
     bool IsManaged(IntPtr hwnd) => IsManageable(hwnd) && !IsExcluded(hwnd);
 
-    /// <summary>Vensters van apps op de uitzonderingenlijst laat de engine helemaal met rust.</summary>
+    /// <summary>The engine leaves windows of apps on the exceptions list completely alone.</summary>
     bool IsExcluded(IntPtr hwnd)
     {
         if (options.Exclusions.Count == 0) return false;
@@ -397,7 +397,7 @@ public sealed class WindowEngine : IDisposable
         return cls is not ("Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd");
     }
 
-    // ---------------------------------------------------------------- maximaliseren
+    // ---------------------------------------------------------------- maximizing
 
     void HandleMaximized(IntPtr hwnd, uint evTime)
     {
@@ -411,7 +411,7 @@ public sealed class WindowEngine : IDisposable
             string name = Native.ProcessName(hwnd);
             if (elevatedReported.Add(name))
             {
-                Log.Write($"{desc}: app draait als administrator; verplaatsen kan alleen als Panewise dat ook doet.");
+                Log.Write($"{desc}: app runs as administrator; it can only be moved if Panewise does too.");
                 ElevatedWindowSkipped?.Invoke(name);
             }
             return;
@@ -419,7 +419,7 @@ public sealed class WindowEngine : IDisposable
         if (TooManyActions(hwnd))
         {
             conflicts.Add(hwnd);
-            Log.Write($"{desc}: te veel wijzigingen achter elkaar; dit venster wordt verder met rust gelaten.");
+            Log.Write($"{desc}: too many changes in a row; leaving this window alone from now on.");
             return;
         }
 
@@ -437,7 +437,7 @@ public sealed class WindowEngine : IDisposable
         if (previous is not null && !dragged)
         {
             SetNormal(hwnd, previous.Saved, mon);
-            Log.Write($"{desc}: nogmaals gemaximaliseerd, terugzetten naar {previous.Saved}");
+            Log.Write($"{desc}: maximized again, restoring to {previous.Saved}");
         }
         else
         {
@@ -449,7 +449,7 @@ public sealed class WindowEngine : IDisposable
             SetNormal(hwnd, z, mon);
             var applied = FitFrameTo(hwnd, z);
             lock (sync) tracked[hwnd] = new Tracked { Saved = saved, Zone = zone, Applied = applied };
-            Log.Write($"{desc}: gemaximaliseerd in zone {zone + 1}{(dragged ? " (via slepen)" : isNew ? " (nieuw venster)" : "")}");
+            Log.Write($"{desc}: maximized in zone {zone + 1}{(dragged ? " (by dragging)" : isNew ? " (new window)" : "")}");
         }
 
         int now = Environment.TickCount;
@@ -485,27 +485,27 @@ public sealed class WindowEngine : IDisposable
     {
         Tracked? t;
         lock (sync) { if (!tracked.TryGetValue(hwnd, out t)) return; }
-        if (Native.IsZoomed(hwnd)) return; // naar de bovenrand gesleept: HandleMaximized regelt dit
+        if (Native.IsZoomed(hwnd)) return; // dragged to the top edge: HandleMaximized handles this
         if (!Native.WindowRect(hwnd).Near(t.Applied, 2))
         {
             lock (sync) tracked.Remove(hwnd);
-            Log.Write($"{Native.Describe(hwnd)}: handmatig verplaatst of van formaat veranderd.");
+            Log.Write($"{Native.Describe(hwnd)}: moved or resized by hand.");
         }
     }
 
     /// <summary>
-    /// Wegslepen vanuit zone-gemaximaliseerd: net als bij een echt gemaximaliseerd venster krimpt het venster bij
-    /// de eerste beweging terug, met de muis op dezelfde relatieve plek. De sleepbeweging van Windows onthoudt de oude
-    /// grootte; daarom wordt die afgebroken en meteen opnieuw gestart vanaf het verkleinde venster.
+    /// Dragging away from zone-maximized: just like a truly maximized window, the window shrinks back on
+    /// the first movement, with the mouse at the same relative place. The Windows drag remembers the old
+    /// size, so it is cancelled and restarted right away from the smaller window.
     /// </summary>
     void HandleDragFromZoneMaximized(IntPtr hwnd)
     {
         var start = dragStart[hwnd];
         var now = Native.WindowRect(hwnd);
         if (now.Width != start.Width || now.Height != start.Height) { dragStart.Remove(hwnd); return; } // formaat wijzigen
-        if (now.Left == start.Left && now.Top == start.Top) return; // nog niet bewogen
+        if (now.Left == start.Left && now.Top == start.Top) return; // not moved yet
         dragStart.Remove(hwnd);
-        if (!options.DragRestore) return; // CheckManualMove maakt het venster daarna gewoon los
+        if (!options.DragRestore) return; // CheckManualMove then simply releases the window
 
         Tracked? t;
         lock (sync)
@@ -516,7 +516,7 @@ public sealed class WindowEngine : IDisposable
 
         ShrinkAndRestartDrag(hwnd, now, t.Saved.Width, t.Saved.Height);
         shrinking[hwnd] = new Shrink(t.Saved.Width, t.Saved.Height, start.Width, start.Height, Environment.TickCount);
-        Log.Write($"{Native.Describe(hwnd)}: weggesleept, terug naar {t.Saved.Width}x{t.Saved.Height}");
+        Log.Write($"{Native.Describe(hwnd)}: dragged away, back to {t.Saved.Width}x{t.Saved.Height}");
     }
 
     static void ShrinkAndRestartDrag(IntPtr hwnd, RECT now, int width, int height)
@@ -524,7 +524,7 @@ public sealed class WindowEngine : IDisposable
         Native.GetCursorPos(out var cursor);
         var target = Geometry.DragRestoreRect(now, cursor, width, height);
         bool buttonDown = Native.KeyDown(0x01);
-        // De sleepbeweging eerst echt laten stoppen; anders kan die het oude formaat nog terugzetten.
+        // Let the drag really stop first; otherwise it may still put the old size back.
         if (buttonDown) Native.SendMessageTimeout(hwnd, 0x001F, IntPtr.Zero, IntPtr.Zero, 2, 200, out _); // WM_CANCELMODE
         Native.SetWindowPos(hwnd, IntPtr.Zero, target.Left, target.Top, target.Width, target.Height,
             Native.SWP_NOZORDER | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
@@ -537,8 +537,8 @@ public sealed class WindowEngine : IDisposable
     }
 
     /// <summary>
-    /// Vlak na het wegslepen kan de sleepbeweging van de app zelf het zonevullende formaat terugzetten.
-    /// Gebeurt dat, dan wordt het verkleinen nog één keer herhaald.
+    /// Right after dragging away, the app's own drag may put the zone-filling size back.
+    /// If that happens, the shrinking is repeated once.
     /// </summary>
     void CheckShrinkHeld(IntPtr hwnd)
     {
@@ -549,7 +549,7 @@ public sealed class WindowEngine : IDisposable
         if (s.Retries >= 2) { shrinking.Remove(hwnd); return; }
         s.Retries++;
         ShrinkAndRestartDrag(hwnd, now, s.Width, s.Height);
-        Log.Write($"{Native.Describe(hwnd)}: app zette het oude formaat terug; opnieuw verkleind");
+        Log.Write($"{Native.Describe(hwnd)}: app put the old size back; shrunk again");
     }
 
     void RestoreFromKeyboard(IntPtr hwnd)
@@ -561,12 +561,12 @@ public sealed class WindowEngine : IDisposable
             tracked.Remove(hwnd);
         }
         SetNormal(hwnd, t.Saved, Native.MonitorFromWindow(hwnd, Native.MONITOR_DEFAULTTONEAREST));
-        Log.Write($"{Native.Describe(hwnd)}: Win+Omlaag, terugzetten naar {t.Saved}");
+        Log.Write($"{Native.Describe(hwnd)}: Win+Down, restoring to {t.Saved}");
     }
 
-    // ---------------------------------------------------------------- verplaatsen tussen zones
+    // ---------------------------------------------------------------- moving between zones
 
-    /// <summary>Het vak waar een venster nu bij hoort: het onthouden vak, anders het vak onder het midden van het venster.</summary>
+    /// <summary>The zone a window belongs to now: the remembered zone, otherwise the zone under the window's centre.</summary>
     int CurrentZone(IntPtr hwnd, out Tracked? t, out RECT frame)
     {
         lock (sync) tracked.TryGetValue(hwnd, out t);
@@ -575,7 +575,7 @@ public sealed class WindowEngine : IDisposable
         return Math.Clamp(from, 0, layout.Zones.Count - 1);
     }
 
-    /// <summary>Buurvak in een richting; null als er geen is. Werkt op de engine-thread én in de toetsenbordhook.</summary>
+    /// <summary>The neighbouring zone in a direction; null if there is none. Works on the engine thread and in the keyboard hook.</summary>
     int? NeighbourZone(IntPtr hwnd, int dx, int dy)
     {
         var zones = layout.Zones;
@@ -609,11 +609,11 @@ public sealed class WindowEngine : IDisposable
             {
                 SetFrame(hwnd, Geometry.MoveBetween(frame, zones[from], zones[to]));
             }
-            Log.Write($"{desc}: naar zone {to + 1}");
+            Log.Write($"{desc}: to zone {to + 1}");
             return;
         }
 
-        if (dx == 0) return; // boven en onder: alleen binnen het verdeelde scherm
+        if (dx == 0) return; // up and down: only within the split screen
         var all = Monitors.GetAll();
         var current = all.FirstOrDefault(m => m.Handle == monitor.Handle) ?? monitor;
         var neighbour = Monitors.Neighbour(all, current, dx);
@@ -630,15 +630,15 @@ public sealed class WindowEngine : IDisposable
         {
             SetFrame(hwnd, Geometry.MoveBetween(frame, zones[from], neighbour.Work));
         }
-        Log.Write($"{desc}: naar scherm {neighbour.DeviceName}");
+        Log.Write($"{desc}: to screen {neighbour.DeviceName}");
     }
 
-    // ---------------------------------------------------------------- nieuwe vensters
+    // ---------------------------------------------------------------- new windows
 
     void PlaceNewWindow(IntPtr hwnd)
     {
         if (!Active || !options.NewWindowsToCursorZone) return;
-        if (Native.GetWindow(hwnd, 4) != IntPtr.Zero) return; // GW_OWNER: dialoogvensters niet verplaatsen
+        if (Native.GetWindow(hwnd, 4) != IntPtr.Zero) return; // GW_OWNER: don't move dialogs
         if (Native.IsIconic(hwnd)) return;
         if (Native.MonitorFromWindow(hwnd, Native.MONITOR_DEFAULTTONEAREST) != TargetMonitor) return;
         Native.GetCursorPos(out var cursor);
@@ -648,12 +648,12 @@ public sealed class WindowEngine : IDisposable
         var zone = layout.Zones[zi];
         var frame = Native.Frame(hwnd);
         if (frame.Left >= zone.Left - 8 && frame.Right <= zone.Right + 8 && frame.Top >= zone.Top - 8 && frame.Bottom <= zone.Bottom + 8)
-            return; // staat al in deze zone
+            return; // already in this zone
         SetFrame(hwnd, Geometry.CenterInArea(frame, zone));
-        Log.Write($"{Native.Describe(hwnd)}: nieuw venster in zone {zi + 1} gezet");
+        Log.Write($"{Native.Describe(hwnd)}: new window placed in zone {zi + 1}");
     }
 
-    // ---------------------------------------------------------------- volledig scherm
+    // ---------------------------------------------------------------- full screen
 
     void CheckFullscreen(bool force)
     {
@@ -673,7 +673,7 @@ public sealed class WindowEngine : IDisposable
         FullscreenChanged?.Invoke(fs);
     }
 
-    // ---------------------------------------------------------------- vensters plaatsen
+    // ---------------------------------------------------------------- placing windows
 
     void SetNormal(IntPtr hwnd, RECT screenRect, IntPtr monitor)
     {
@@ -701,18 +701,18 @@ public sealed class WindowEngine : IDisposable
         {
             bool first;
             lock (sync) first = dwmLogged.Add(hwnd);
-            if (first) Log.Write($"Animatie uitzetten niet toegestaan voor {Native.ClassName(hwnd)} (0x{hr:X8})");
+            if (first) Log.Write($"Turning off animation not allowed for {Native.ClassName(hwnd)} (0x{hr:X8})");
         }
     }
 
-    /// <summary>Maakt het zichtbare kader (zonder onzichtbare rand) precies gelijk aan de zone.</summary>
+    /// <summary>Makes the visible frame (without the invisible border) exactly match the zone.</summary>
     static RECT FitFrameTo(IntPtr hwnd, RECT zone)
     {
         SetFrame(hwnd, zone);
         return Native.WindowRect(hwnd);
     }
 
-    /// <summary>Plaatst een venster zo dat het zichtbare kader op de gegeven rechthoek valt.</summary>
+    /// <summary>Places a window so that its visible frame matches the given rectangle.</summary>
     static void SetFrame(IntPtr hwnd, RECT frameTarget)
     {
         var wr = Native.WindowRect(hwnd);
@@ -724,16 +724,16 @@ public sealed class WindowEngine : IDisposable
         const uint flags = Native.SWP_NOZORDER | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER;
         Native.SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h, flags);
 
-        // Sommige vensters (bijvoorbeeld het Configuratiescherm) worden door Windows ineens veel breder zodra hun
-        // onzichtbare rand een stukje over een ander scherm valt. Dan binnen de schermrand blijven.
+        // Some windows (for example Control Panel) suddenly get much wider from Windows as soon as their
+        // invisible border falls slightly onto another screen. In that case, stay inside the screen edge.
         var asked = new RECT(x, y, x + w, y + h);
         var got = Native.WindowRect(hwnd);
         if (got.Near(asked, 2)) return;
         var screen = Native.MonitorBoundsAt(frameTarget.Center);
         var inside = new RECT(Math.Max(x, screen.Left), Math.Max(y, screen.Top), Math.Min(x + w, screen.Right), Math.Min(y + h, screen.Bottom));
-        if (inside.Near(asked, 0)) return; // stak niet uit; de app heeft zelf een minimum- of maximumgrootte
+        if (inside.Near(asked, 0)) return; // didn't stick out; the app has its own minimum or maximum size
         Native.SetWindowPos(hwnd, IntPtr.Zero, inside.Left, inside.Top, inside.Width, inside.Height, flags);
-        Log.Write($"{Native.Describe(hwnd)}: paste niet over de schermrand; binnen het scherm gezet.");
+        Log.Write($"{Native.Describe(hwnd)}: didn't fit across the screen edge; placed inside the screen.");
     }
 
     static Native.WINDOWPLACEMENT Placement(IntPtr hwnd)
@@ -765,8 +765,8 @@ public sealed class WindowEngine : IDisposable
     // ---------------------------------------------------------------- toetsenbord
 
     /// <summary>
-    /// Win+Omhoog op een zone-gemaximaliseerd venster doet niets (het is al gemaximaliseerd); Win+Omlaag zet het terug
-    /// in plaats van het te minimaliseren. Win+(Shift+)Links/Rechts verplaatst tussen virtuele schermen.
+    /// Win+Up on a zone-maximized window does nothing (it is already maximized); Win+Down restores it
+    /// instead of minimizing it. Win+(Shift+)Left/Right moves between virtual monitors.
     /// </summary>
     IntPtr OnKey(int nCode, IntPtr wParam, IntPtr lParam)
     {
@@ -800,7 +800,7 @@ public sealed class WindowEngine : IDisposable
 
     bool TryHandleKey(uint vk, bool shift, bool ctrl, bool alt)
     {
-        // Win+Ctrl+Alt+1..9: indeling kiezen (ook als de engine gepauzeerd of het scherm niet aangesloten is).
+        // Win+Ctrl+Alt+1..9: pick a layout (also when the engine is paused or the screen isn't connected).
         if (vk is >= 0x31 and <= 0x39)
         {
             if (!(ctrl && alt && !shift) || !options.LayoutKeys || LayoutHotkey is null) return false;
@@ -817,7 +817,7 @@ public sealed class WindowEngine : IDisposable
 
         if (alt)
         {
-            // Win+Alt+↑/↓: naar het virtuele scherm erboven of eronder, als dat er is.
+            // Win+Alt+Up/Down: to the virtual monitor above or below, if there is one.
             if (vk is not (0x26 or 0x28) || shift || !options.VerticalKeys) return false;
             IntPtr w = Native.GetAncestor(fg, Native.GA_ROOT);
             if (!IsManaged(w)) w = Native.GetAncestor(fg, Native.GA_ROOTOWNER);
@@ -832,7 +832,7 @@ public sealed class WindowEngine : IDisposable
 
         if (vk is 0x26 or 0x28)
         {
-            if (shift) return false; // Win+Shift+Omhoog/Omlaag is van Windows
+            if (shift) return false; // Win+Shift+Up/Down belongs to Windows
             IntPtr root = Native.GetAncestor(fg, Native.GA_ROOT);
             IntPtr owner = Native.GetAncestor(fg, Native.GA_ROOTOWNER);
             IntPtr target = IsTracked(root) ? root : IsTracked(owner) ? owner : IntPtr.Zero;

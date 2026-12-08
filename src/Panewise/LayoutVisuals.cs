@@ -9,7 +9,7 @@ using Geometry = Panewise.Core.Geometry;
 
 namespace Panewise;
 
-/// <summary>Gedeelde kleuren en kleine voorbeeldplaatjes van indelingen.</summary>
+/// <summary>Shared colours and small preview pictures of layouts.</summary>
 static class LayoutVisuals
 {
     public static readonly Brush Accent = Freeze(new SolidColorBrush(Color.FromRgb(0x3B, 0x5B, 0xDB)));
@@ -20,7 +20,7 @@ static class LayoutVisuals
 
     static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
 
-    /// <summary>Klein voorbeeld van een indeling, met de eigen taakbalken als donkere strook.</summary>
+    /// <summary>A small preview of a layout, with zone taskbars as a dark strip.</summary>
     public static FrameworkElement Preview(ZoneLayout layout, double width, double height, bool selected = false)
     {
         var area = new RECT(0, 0, 1600, (int)Math.Round(1600 * height / width));
@@ -59,8 +59,8 @@ static class LayoutVisuals
 }
 
 /// <summary>
-/// Laat kort op het echte scherm zien welke virtuele schermen er zijn, met hun nummer, zoals "Identificeren" bij
-/// de beeldscherminstellingen van Windows. Klikken gaan erdoorheen.
+/// Briefly shows the virtual monitors on the real screen, with their numbers, like "Identify" in
+/// the Windows display settings. Clicks go through.
 /// </summary>
 sealed class ZoneFlash : Window
 {
@@ -136,7 +136,7 @@ sealed class ZoneFlash : Window
         {
             var h = new WindowInteropHelper(this).Handle;
             long ex = Native.GetWindowLongPtr(h, -20).ToInt64();
-            Native.SetWindowLongPtr(h, -20, new IntPtr(ex | 0x20 | 0x80 | 0x08000000)); // doorklikbaar, geen taakbalk, geen focus
+            Native.SetWindowLongPtr(h, -20, new IntPtr(ex | 0x20 | 0x80 | 0x08000000)); // click-through, no taskbar button, no focus
             Native.SetWindowPos(h, new IntPtr(-1), bounds.Left, bounds.Top, bounds.Width, bounds.Height, Native.SWP_NOACTIVATE);
         };
     }

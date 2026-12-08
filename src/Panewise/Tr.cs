@@ -4,7 +4,7 @@ using Panewise.Core;
 
 namespace Panewise;
 
-/// <summary>Vertaalde tekst in XAML: <c>Text="{l:Tr Layouts.Title}"</c>. Bij een andere taal worden de vensters opnieuw geopend.</summary>
+/// <summary>Translated text in XAML: <c>Text="{l:Tr Layouts.Title}"</c>. When the language changes, windows are reopened.</summary>
 [MarkupExtensionReturnType(typeof(string))]
 public sealed class Tr : MarkupExtension
 {

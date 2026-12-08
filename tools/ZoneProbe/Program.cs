@@ -1,8 +1,8 @@
-﻿// ZoneProbe: test- en controleprogramma voor Panewise.
+﻿// ZoneProbe: test and check tool for Panewise.
 //
-//   ZoneProbe zelftest                 Rekenregels, instellingen en schermkeuze (opent geen vensters).
-//   ZoneProbe probe [--muis] [app ...] Opent testvensters en controleert het gedrag met de echte engine.
-//   ZoneProbe appcheck                 Controleert de scheidingslijnen van een draaiende Panewise.
+//   ZoneProbe selftest                  Layout maths, settings and screen choice (opens no windows).
+//   ZoneProbe probe [--mouse] [app ...] Opens test windows and checks the behaviour with the real engine.
+//   ZoneProbe appcheck                  Checks the divider lines of a running Panewise.
 
 using System.Diagnostics;
 using System.Text;
@@ -14,24 +14,25 @@ Console.OutputEncoding = Encoding.UTF8;
 
 if (args.Length == 0)
 {
-    Console.WriteLine("Gebruik: ZoneProbe zelftest | probe [--muis] [app ...] | appcheck");
+    Console.WriteLine("Usage: ZoneProbe selftest | probe [--mouse] [app ...] | appcheck");
     return 2;
 }
 
 switch (args[0].ToLowerInvariant())
 {
+    case "selftest":
     case "zelftest":
         return SelfTest.Run();
     case "probe":
         if (Process.GetProcessesByName("Panewise").Length > 0 || Process.GetProcessesByName("ZoneSpike").Length > 0)
         {
-            Console.WriteLine("Sluit eerst Panewise of ZoneSpike: twee engines tegelijk beïnvloeden elkaar.");
+            Console.WriteLine("Quit Panewise or ZoneSpike first: two engines at the same time interfere with each other.");
             return 2;
         }
         return Probe.Run(args.Skip(1).ToList());
     case "appcheck":
         return AppCheck.Run();
     default:
-        Console.WriteLine("Onbekende opdracht: " + args[0]);
+        Console.WriteLine("Unknown command: " + args[0]);
         return 2;
 }

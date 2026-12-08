@@ -5,7 +5,7 @@ using Panewise.Core;
 
 namespace Panewise;
 
-/// <summary>Het installatievenster: één scherm met twee opties en een knop.</summary>
+/// <summary>The installer window: one screen with two options and a button.</summary>
 public partial class InstallerWindow : Wpf.Ui.Controls.FluentWindow
 {
     public InstallerWindow()

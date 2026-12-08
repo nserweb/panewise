@@ -15,7 +15,7 @@ using Panewise.Core;
 
 namespace Panewise;
 
-/// <summary>Een knop op de taakbalk: een app met zijn vensters, of (met titels) één venster.</summary>
+/// <summary>A button on the taskbar: an app with its windows, or (with titles) one window.</summary>
 sealed class BarItem
 {
     public required string Key { get; init; }
@@ -27,14 +27,14 @@ sealed class BarItem
     public string Name => Windows.Count == 1 ? Windows[0].Title : Shell.AppName(Identity, Pin, Windows.FirstOrDefault()?.Title);
 }
 
-/// <summary>Wat de systeempictogrammen laten zien; één keer opgehaald voor alle taakbalken.</summary>
+/// <summary>What the system icons show; fetched once for all taskbars.</summary>
 sealed record StatusInfo(SystemStatus.NetworkKind Network, (float Level, bool Muted)? Volume, (int Percent, bool Charging)? Battery);
 
 /// <summary>
-/// De inhoud van een eigen taakbalk. In de stijl "Windows 11" zoals de echte taakbalk: startknop, zoeken,
-/// taakweergave, vastgemaakte apps en vensters gegroepeerd per app, systeempictogrammen, klok en de knop voor het
-/// bureaublad. In de stijl "Compact" een smalle balk met titels. Alle onderdelen zijn los aan of uit te zetten.
-/// Wordt ook gebruikt als voorbeeld in het instellingenvenster.
+/// The contents of a zone taskbar. In the "Windows 11" style like the real taskbar: start button, search,
+/// task view, pinned apps and windows grouped per app, system icons, clock and the show desktop
+/// button. In the "Compact" style a slim bar with titles. Every part can be turned on or off separately.
+/// Also used as the preview in the settings window.
 /// </summary>
 sealed class TaskbarView : Border
 {
@@ -61,7 +61,7 @@ sealed class TaskbarView : Border
     Brush text = Brushes.Black, pillBrush = Brushes.Gray, activeBrush = Brushes.Transparent, activeBorder = Brushes.Transparent, accent = Brushes.DodgerBlue;
     public Color Tint { get; private set; }
 
-    // Voorbeeld bij aanwijzen
+    // Hover preview
     ThumbnailPopup? popup;
     readonly DispatcherTimer showTimer = new() { Interval = TimeSpan.FromMilliseconds(420) };
     readonly DispatcherTimer hideTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
@@ -156,7 +156,7 @@ sealed class TaskbarView : Border
         Apply(settings, position, barHeight);
     }
 
-    // ---------------------------------------------------------------- instellingen en thema
+    // ---------------------------------------------------------------- settings and theme
 
     public void Apply(TaskbarSettings s, string pos, int height)
     {
@@ -187,7 +187,7 @@ sealed class TaskbarView : Border
         searchBox = box ? SearchBox(buttonHeight) : null;
         ApplySearchMode();
 
-        // Kleuren zoals de taakbalk van Windows 11.
+        // Colours like the Windows 11 taskbar.
         if (win11)
         {
             Tint = light ? Color.FromArgb(0xDE, 0xEE, 0xEE, 0xEE) : Color.FromArgb(0xDE, 0x1C, 0x1C, 0x1C);
@@ -222,7 +222,7 @@ sealed class TaskbarView : Border
         RebuildButtons();
     }
 
-    /// <summary>Zoekvak of vergrootglas. Is de balk te smal voor het vak, dan het vergrootglas, net als Windows 11.</summary>
+    /// <summary>Search box or magnifier. If the bar is too narrow for the box, the magnifier, just like Windows 11.</summary>
     void ApplySearchMode()
     {
         bool box = searchBox is not null && !searchCollapsed;
@@ -251,7 +251,7 @@ sealed class TaskbarView : Border
         return size;
     }
 
-    /// <summary>Het zoekvak van Windows 11: een afgerond vak met vergrootglas en "Zoeken".</summary>
+    /// <summary>The Windows 11 search box: a rounded box with a magnifier and "Search".</summary>
     Border SearchBox(double buttonHeight)
     {
         double height = Math.Round(Math.Min(36, buttonHeight - 6));
@@ -297,9 +297,9 @@ sealed class TaskbarView : Border
     static Visibility Show(bool b) => b ? Visibility.Visible : Visibility.Collapsed;
     static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }
 
-    // ---------------------------------------------------------------- vensters en apps
+    // ---------------------------------------------------------------- windows and apps
 
-    /// <summary>Zet de knoppen gelijk aan deze vensters (al in vaste volgorde).</summary>
+    /// <summary>Makes the buttons match these windows (already in a fixed order).</summary>
     public void SetWindows(List<TaskWindow> list)
     {
         windows = list;
@@ -496,7 +496,7 @@ sealed class TaskbarView : Border
             WindowCatalog.ActivateOrMinimize(item.Windows[0].Handle, item.Windows[0].IsForeground);
             return;
         }
-        // Meerdere vensters: kiezen uit de lijst met voorbeelden, net als in Windows.
+        // Several windows: choose from the list of previews, just like in Windows.
         if (popup?.IsVisible == true && popup.Key == item.Key && popup.FromClick) popup.Dismiss();
         else ShowPreview(b, fromClick: true);
     }
@@ -526,7 +526,7 @@ sealed class TaskbarView : Border
         if (preview || Item(b) is not { } item) return;
         popup ??= CreatePopup();
         bool above = position != FreeZone.TaskbarTop;
-        // Een vastgemaakte app zonder vensters: alleen de naam, zoals de tooltip van Windows.
+        // A pinned app without windows: just the name, like the Windows tooltip.
         if (item.Windows.Count == 0) { if (!fromClick) popup.OpenName(item, b, above, light); return; }
         popup.Open(item, b, above, settings.Previews, light, fromClick);
     }
@@ -551,7 +551,7 @@ sealed class TaskbarView : Border
         popup = null;
     }
 
-    /// <summary>Bureaublad tonen: alle vensters in dit virtuele scherm minimaliseren; nog een keer klikken zet ze terug.</summary>
+    /// <summary>Show desktop: minimize all windows in this virtual monitor; clicking again restores them.</summary>
     void ToggleDesktop()
     {
         if (minimizedForDesktop is { Count: > 0 } list)
@@ -566,7 +566,7 @@ sealed class TaskbarView : Border
         minimizedForDesktop = open;
     }
 
-    // ---------------------------------------------------------------- klok en systeempictogrammen
+    // ---------------------------------------------------------------- clock and system icons
 
     public void UpdateClock(DateTime now)
     {
@@ -634,7 +634,7 @@ sealed class TaskbarView : Border
         return b;
     }
 
-    /// <summary>Het logo van Windows 11: vier blauwe vlakken met een zacht verloop.</summary>
+    /// <summary>The Windows 11 logo: four blue squares with a soft gradient.</summary>
     static FrameworkElement WindowsLogo(double size)
     {
         size = Math.Round(size);
@@ -648,7 +648,7 @@ sealed class TaskbarView : Border
         foreach (var (x, y) in new[] { (0.0, 0.0), (half + gap, 0.0), (0.0, half + gap), (half + gap, half + gap) })
         {
             var r = new Rectangle { Width = half, Height = half, RadiusX = 0.8, RadiusY = 0.8 };
-            // Eén verloop over het hele logo, zoals het echte logo.
+            // One gradient across the whole logo, like the real logo.
             var piece = brush.Clone();
             piece.MappingMode = BrushMappingMode.Absolute;
             piece.StartPoint = new Point(-x, -y);
@@ -670,7 +670,7 @@ sealed class TaskbarView : Border
 
     static ControlTemplate? buttonTemplate, sliverTemplate;
 
-    /// <summary>Platte knop zoals op de Windows 11-taakbalk: afgeronde achtergrond bij aanwijzen.</summary>
+    /// <summary>A flat button like on the Windows 11 taskbar: rounded background on hover.</summary>
     static ControlTemplate ButtonTemplate()
     {
         if (buttonTemplate is not null) return buttonTemplate;
@@ -717,8 +717,8 @@ sealed class TaskbarView : Border
 }
 
 /// <summary>
-/// Legt de taakbalk uit: rechts het systeemgedeelte, de rest in het midden van de hele balk (zoals Windows 11) of
-/// links. Past het midden niet meer, dan schuift het naar links.
+/// Lays out the taskbar: the system part on the right, the rest centred on the whole bar (like Windows 11) or
+/// on the left. If the centre no longer fits, it shifts to the left.
 /// </summary>
 sealed class BarPanel : Panel
 {

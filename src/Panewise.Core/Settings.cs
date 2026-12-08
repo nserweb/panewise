@@ -9,46 +9,46 @@ namespace Panewise.Core;
 
 public sealed class MonitorChoice
 {
-    [JsonPropertyName("apparaat")] public string Device { get; set; } = "";
-    [JsonPropertyName("breedte")] public int Width { get; set; }
-    [JsonPropertyName("hoogte")] public int Height { get; set; }
+    [JsonPropertyName("device")] public string Device { get; set; } = "";
+    [JsonPropertyName("width")] public int Width { get; set; }
+    [JsonPropertyName("height")] public int Height { get; set; }
 }
 
 public sealed class DividerSettings
 {
-    [JsonPropertyName("aan")] public bool Enabled { get; set; } = true;
-    [JsonPropertyName("dikte")] public int Thickness { get; set; } = 2;
-    [JsonPropertyName("kleur")] public string Color { get; set; } = "#5A5A5A";
-    [JsonPropertyName("dekking")] public int Opacity { get; set; } = 100;
-    [JsonPropertyName("verbergBijVolledigScherm")] public bool HideForFullscreen { get; set; } = true;
+    [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
+    [JsonPropertyName("thickness")] public int Thickness { get; set; } = 2;
+    [JsonPropertyName("color")] public string Color { get; set; } = "#5A5A5A";
+    [JsonPropertyName("opacity")] public int Opacity { get; set; } = 100;
+    [JsonPropertyName("hideForFullScreen")] public bool HideForFullscreen { get; set; } = true;
 }
 
 public sealed class TaskbarSettings
 {
     public const string StyleWindows11 = "windows11", StyleCompact = "compact";
-    public const string AlignCenter = "midden", AlignLeft = "links";
+    public const string AlignCenter = "center", AlignLeft = "left";
 
-    /// <summary>"windows11": zoals de taakbalk van Windows 11. "compact": iconen met titels, links uitgelijnd.</summary>
-    [JsonPropertyName("stijl")] public string Style { get; set; } = StyleWindows11;
-    [JsonPropertyName("hoogte")] public int Height { get; set; } = 48;
-    [JsonPropertyName("uitlijning")] public string Alignment { get; set; } = AlignCenter;
-    [JsonPropertyName("titels")] public bool ShowTitles { get; set; }
-    [JsonPropertyName("startknop")] public bool StartButton { get; set; } = true;
-    [JsonPropertyName("zoeken")] public bool Search { get; set; } = true;
-    /// <summary>Zoeken als zoekvak met tekst (zoals Windows 11 standaard) of alleen als pictogram.</summary>
-    [JsonPropertyName("zoekvak")] public bool SearchBox { get; set; } = true;
-    [JsonPropertyName("taakweergave")] public bool TaskView { get; set; } = true;
-    [JsonPropertyName("vastgemaakteApps")] public bool PinnedApps { get; set; } = true;
-    [JsonPropertyName("systeemPictogrammen")] public bool SystemIcons { get; set; } = true;
-    [JsonPropertyName("klok")] public bool Clock { get; set; } = true;
-    [JsonPropertyName("datum")] public bool Date { get; set; } = true;
-    [JsonPropertyName("bureaubladKnop")] public bool ShowDesktop { get; set; } = true;
-    [JsonPropertyName("voorbeeldBijAanwijzen")] public bool Previews { get; set; } = true;
-    [JsonPropertyName("doorschijnend")] public bool Translucent { get; set; } = true;
+    /// <summary>"windows11": like the Windows 11 taskbar. "compact": icons with titles, aligned left.</summary>
+    [JsonPropertyName("style")] public string Style { get; set; } = StyleWindows11;
+    [JsonPropertyName("height")] public int Height { get; set; } = 48;
+    [JsonPropertyName("alignment")] public string Alignment { get; set; } = AlignCenter;
+    [JsonPropertyName("titles")] public bool ShowTitles { get; set; }
+    [JsonPropertyName("startButton")] public bool StartButton { get; set; } = true;
+    [JsonPropertyName("search")] public bool Search { get; set; } = true;
+    /// <summary>Search as a box with text (the Windows 11 default) or as an icon only.</summary>
+    [JsonPropertyName("searchBox")] public bool SearchBox { get; set; } = true;
+    [JsonPropertyName("taskView")] public bool TaskView { get; set; } = true;
+    [JsonPropertyName("pinnedApps")] public bool PinnedApps { get; set; } = true;
+    [JsonPropertyName("systemIcons")] public bool SystemIcons { get; set; } = true;
+    [JsonPropertyName("clock")] public bool Clock { get; set; } = true;
+    [JsonPropertyName("date")] public bool Date { get; set; } = true;
+    [JsonPropertyName("showDesktop")] public bool ShowDesktop { get; set; } = true;
+    [JsonPropertyName("hoverPreviews")] public bool Previews { get; set; } = true;
+    [JsonPropertyName("translucent")] public bool Translucent { get; set; } = true;
 
     [JsonIgnore] public bool IsWindows11 => Style != StyleCompact;
 
-    /// <summary>De standaardonderdelen van een stijl, als startpunt om zelf aan te passen.</summary>
+    /// <summary>The default parts of a style, as a starting point for your own choices.</summary>
     public static TaskbarSettings Preset(string style) => style == StyleCompact
         ? new TaskbarSettings
         {
@@ -60,41 +60,42 @@ public sealed class TaskbarSettings
 
 public sealed class KeyboardSettings
 {
-    /// <summary>Win+← en Win+→ verplaatsen tussen virtuele schermen.</summary>
-    [JsonPropertyName("pijlen")] public bool Arrows { get; set; } = true;
-    /// <summary>Win+Alt+↑ en Win+Alt+↓ verplaatsen naar het virtuele scherm erboven of eronder.</summary>
-    [JsonPropertyName("verticaal")] public bool Vertical { get; set; } = true;
-    /// <summary>Win+Ctrl+Alt+1 t/m 9 kiest een indeling.</summary>
-    [JsonPropertyName("indelingWisselen")] public bool SwitchLayouts { get; set; } = true;
+    /// <summary>Win+Left and Win+Right move between virtual monitors.</summary>
+    [JsonPropertyName("arrows")] public bool Arrows { get; set; } = true;
+    /// <summary>Win+Alt+Up and Win+Alt+Down move to the virtual monitor above or below.</summary>
+    [JsonPropertyName("vertical")] public bool Vertical { get; set; } = true;
+    /// <summary>Win+Ctrl+Alt+1 to 9 picks a layout.</summary>
+    [JsonPropertyName("switchLayouts")] public bool SwitchLayouts { get; set; } = true;
 }
 
-/// <summary>Instellingen zoals ze in settings.json staan. Namen in het Nederlands, omdat de gebruiker het bestand kan lezen.</summary>
+/// <summary>The settings as stored in settings.json, which users may read and edit by hand.</summary>
 public sealed class AppSettings
 {
-    public const int CurrentVersion = 3;
-    public const string LanguageAuto = "automatisch";
+    /// <summary>4: English names. 3 and older used Dutch names and are converted on load.</summary>
+    public const int CurrentVersion = 4;
+    public const string LanguageAuto = "auto";
 
-    [JsonPropertyName("versie")] public int Version { get; set; } = CurrentVersion;
-    [JsonPropertyName("scherm")] public MonitorChoice? Monitor { get; set; }
-    [JsonPropertyName("indelingen")] public List<ZoneLayout> Layouts { get; set; } = LayoutTemplates.Defaults();
-    [JsonPropertyName("actieveIndeling")] public string ActiveLayout { get; set; } = "50/50";
-    [JsonPropertyName("tussenruimte")] public int Gap { get; set; }
-    [JsonPropertyName("randruimte")] public int Margin { get; set; }
-    [JsonPropertyName("scheidingslijn")] public DividerSettings Divider { get; set; } = new();
-    [JsonPropertyName("taakbalken")] public TaskbarSettings Taskbars { get; set; } = new();
-    [JsonPropertyName("toetsenbord")] public KeyboardSettings Keyboard { get; set; } = new();
-    [JsonPropertyName("nieuweVenstersInZoneVanMuis")] public bool NewWindowsToCursorZone { get; set; } = true;
-    [JsonPropertyName("wegslepenKrimptTerug")] public bool DragRestore { get; set; } = true;
-    [JsonPropertyName("animatieOnderdrukken")] public bool SuppressAnimation { get; set; } = true;
-    /// <summary>Procesnamen (zonder .exe) van apps die gewoon over het hele scherm maximaliseren.</summary>
-    [JsonPropertyName("uitzonderingen")] public List<string> Exclusions { get; set; } = [];
-    [JsonPropertyName("eersteStartAfgerond")] public bool FirstRunCompleted { get; set; }
-    /// <summary>"nl", "en" of "automatisch" (de taal van Windows).</summary>
-    [JsonPropertyName("taal")] public string Language { get; set; } = LanguageAuto;
-    /// <summary>Als administrator starten, zodat ook vensters van apps met administratorrechten werken.</summary>
-    [JsonPropertyName("alsAdministrator")] public bool RunAsAdministrator { get; set; }
+    [JsonPropertyName("version")] public int Version { get; set; } = CurrentVersion;
+    [JsonPropertyName("monitor")] public MonitorChoice? Monitor { get; set; }
+    [JsonPropertyName("layouts")] public List<ZoneLayout> Layouts { get; set; } = LayoutTemplates.Defaults();
+    [JsonPropertyName("activeLayout")] public string ActiveLayout { get; set; } = "50/50";
+    [JsonPropertyName("gap")] public int Gap { get; set; }
+    [JsonPropertyName("margin")] public int Margin { get; set; }
+    [JsonPropertyName("divider")] public DividerSettings Divider { get; set; } = new();
+    [JsonPropertyName("taskbars")] public TaskbarSettings Taskbars { get; set; } = new();
+    [JsonPropertyName("keyboard")] public KeyboardSettings Keyboard { get; set; } = new();
+    [JsonPropertyName("newWindowsInMouseZone")] public bool NewWindowsToCursorZone { get; set; } = true;
+    [JsonPropertyName("dragAwayRestores")] public bool DragRestore { get; set; } = true;
+    [JsonPropertyName("suppressAnimation")] public bool SuppressAnimation { get; set; } = true;
+    /// <summary>Process names (without .exe) of apps that maximize over the whole screen as usual.</summary>
+    [JsonPropertyName("exceptions")] public List<string> Exclusions { get; set; } = [];
+    [JsonPropertyName("firstRunCompleted")] public bool FirstRunCompleted { get; set; }
+    /// <summary>"nl", "en" or "auto" (the Windows language).</summary>
+    [JsonPropertyName("language")] public string Language { get; set; } = LanguageAuto;
+    /// <summary>Run as administrator, so windows of apps with administrator rights work too.</summary>
+    [JsonPropertyName("runAsAdministrator")] public bool RunAsAdministrator { get; set; }
 
-    /// <summary>De actieve indeling; bestaat de naam niet (meer), dan de eerste.</summary>
+    /// <summary>The active layout; if that name doesn't exist (any more), the first one.</summary>
     public ZoneLayout GetActiveLayout() =>
         Layouts.FirstOrDefault(l => string.Equals(l.Name, ActiveLayout, StringComparison.OrdinalIgnoreCase))
         ?? Layouts.FirstOrDefault()
@@ -117,24 +118,24 @@ public sealed class AppSettings
                 errors.AddRange(LayoutEditing.Validate(l));
             }
         }
-        if (Gap < 0 || Gap > 100) errors.Add(Text.Format("Error.Range", "tussenruimte", 0, 100));
-        if (Margin < 0 || Margin > 200) errors.Add(Text.Format("Error.Range", "randruimte", 0, 200));
-        if (Divider is null) errors.Add(Text.Format("Error.Missing", "scheidingslijn"));
+        if (Gap < 0 || Gap > 100) errors.Add(Text.Format("Error.Range", "gap", 0, 100));
+        if (Margin < 0 || Margin > 200) errors.Add(Text.Format("Error.Range", "margin", 0, 200));
+        if (Divider is null) errors.Add(Text.Format("Error.Missing", "divider"));
         else
         {
-            if (Divider.Thickness < 1 || Divider.Thickness > 20) errors.Add(Text.Format("Error.Range", "scheidingslijn.dikte", 1, 20));
+            if (Divider.Thickness < 1 || Divider.Thickness > 20) errors.Add(Text.Format("Error.Range", "divider.thickness", 1, 20));
             if (!Geometry.TryParseColor(Divider.Color, out _, out _, out _)) errors.Add(Text.Get("Error.Color"));
-            if (Divider.Opacity < 10 || Divider.Opacity > 100) errors.Add(Text.Format("Error.Range", "scheidingslijn.dekking", 10, 100));
+            if (Divider.Opacity < 10 || Divider.Opacity > 100) errors.Add(Text.Format("Error.Range", "divider.opacity", 10, 100));
         }
-        if (Taskbars is null) errors.Add(Text.Format("Error.Missing", "taakbalken"));
+        if (Taskbars is null) errors.Add(Text.Format("Error.Missing", "taskbars"));
         else
         {
-            if (Taskbars.Height < 28 || Taskbars.Height > 72) errors.Add(Text.Format("Error.Range", "taakbalken.hoogte", 28, 72));
+            if (Taskbars.Height < 28 || Taskbars.Height > 72) errors.Add(Text.Format("Error.Range", "taskbars.height", 28, 72));
             if (Taskbars.Style is not (TaskbarSettings.StyleWindows11 or TaskbarSettings.StyleCompact)) errors.Add(Text.Get("Error.TaskbarStyle"));
             if (Taskbars.Alignment is not (TaskbarSettings.AlignCenter or TaskbarSettings.AlignLeft)) errors.Add(Text.Get("Error.TaskbarAlign"));
         }
-        if (Keyboard is null) errors.Add(Text.Format("Error.Missing", "toetsenbord"));
-        if (Exclusions is null) errors.Add(Text.Format("Error.Missing", "uitzonderingen"));
+        if (Keyboard is null) errors.Add(Text.Format("Error.Missing", "keyboard"));
+        if (Exclusions is null) errors.Add(Text.Format("Error.Missing", "exceptions"));
         else if (Exclusions.Any(string.IsNullOrWhiteSpace)) errors.Add(Text.Get("Error.EmptyExclusion"));
         if (Language is not (LanguageAuto or "nl" or "en")) errors.Add(Text.Get("Error.Language"));
         if (Monitor is not null && (Monitor.Width < 0 || Monitor.Height < 0)) errors.Add(Text.Get("Error.Monitor"));
@@ -144,7 +145,7 @@ public sealed class AppSettings
     public AppSettings Clone() => SettingsStore.Parse(SettingsStore.Serialize(this));
 }
 
-/// <summary>Leest, bewaakt en schrijft settings.json.</summary>
+/// <summary>Reads, watches and writes settings.json.</summary>
 public sealed class SettingsStore : IDisposable
 {
     static readonly JsonSerializerOptions Options = new()
@@ -171,9 +172,9 @@ public sealed class SettingsStore : IDisposable
     public string FilePath { get; }
     public AppSettings Current { get; private set; } = new();
 
-    /// <summary>Nieuwe, geldige instellingen uit het bestand (na een wijziging door de gebruiker).</summary>
+    /// <summary>New, valid settings from the file (after the user changed it).</summary>
     public event Action<AppSettings>? Changed;
-    /// <summary>Het bestand bevat een fout; de laatste goede instellingen blijven actief.</summary>
+    /// <summary>The file contains an error; the last good settings stay active.</summary>
     public event Action<string>? Error;
 
     public SettingsStore(string? directory = null)
@@ -183,7 +184,7 @@ public sealed class SettingsStore : IDisposable
     }
 
     /// <summary>
-    /// %AppData%\Panewise. Instellingen van de versie die nog "Monitor Optimizer" heette, worden één keer overgenomen.
+    /// %AppData%\Panewise. Settings of the version that was still called "Monitor Optimizer" are copied over once.
     /// </summary>
     static string DefaultDirectory()
     {
@@ -205,23 +206,24 @@ public sealed class SettingsStore : IDisposable
 
     public static string Serialize(AppSettings s) => JsonSerializer.Serialize(s, Options);
 
-    /// <summary>Leest instellingen, ook uit een ouder formaat. Gooit een JsonException bij een fout.</summary>
+    /// <summary>Reads settings, including older formats. Throws a JsonException on an error.</summary>
     public static AppSettings Parse(string json)
     {
         var node = JsonNode.Parse(json, documentOptions: DocumentOptions) as JsonObject
-            ?? throw new JsonException("Het bestand bevat geen instellingen.");
+            ?? throw new JsonException("The file contains no settings.");
         Migrate(node);
-        return node.Deserialize<AppSettings>(Options) ?? throw new JsonException("Het bestand is leeg.");
+        return node.Deserialize<AppSettings>(Options) ?? throw new JsonException("The file is empty.");
     }
 
     /// <summary>
-    /// Zet oudere instellingen om. Versie 1: alleen kolommen. Versie 2: indelingen als boom van splitsingen.
-    /// Versie 3: indelingen als vrije vakken.
+    /// Converts older settings. Version 1: columns only. Version 2: layouts as a tree of splits. Version 3: layouts as
+    /// free zones. Versions 1 to 3 used Dutch names; version 4 uses English names. Files without any Dutch name are
+    /// taken as the current format, so a hand-written file doesn't need a version.
     /// </summary>
     static void Migrate(JsonObject o)
     {
+        if (!IsOld(o)) return;
         int version = o["versie"] is JsonValue v && v.TryGetValue(out int n) ? n : 1;
-        if (version >= AppSettings.CurrentVersion) return;
 
         if (version < 2)
         {
@@ -248,7 +250,7 @@ public sealed class SettingsStore : IDisposable
             if (o["toetsenbord"] is JsonValue kb && kb.TryGetValue(out bool on))
                 o["toetsenbord"] = new JsonObject { ["pijlen"] = on, ["verticaal"] = on, ["indelingWisselen"] = on };
         }
-        else
+        else if (version < 3)
         {
             if (o["indelingen"] is JsonArray list)
                 foreach (var layout in list.OfType<JsonObject>())
@@ -258,15 +260,86 @@ public sealed class SettingsStore : IDisposable
                         TreeToZones(tree, 0, 0, 1, 1, zones);
                         layout["vakken"] = zones;
                     }
-            // De taakbalken van versie 2 waren smal met titels. Ze krijgen nu het uiterlijk van Windows 11; de eigen
-            // keuzes (startknop, klok) blijven. De compacte stijl is met één klik terug te kiezen.
+            // Version 2 taskbars were narrow with titles. They now get the Windows 11 look; the user's own choices
+            // (start button, clock) stay. The compact style is one click away.
             if (o["taakbalken"] is JsonObject bars && !bars.ContainsKey("stijl"))
             {
                 bars.Remove("hoogte");
                 bars.Remove("titels");
             }
         }
-        o["versie"] = AppSettings.CurrentVersion;
+        o.Remove("versie");
+        ToEnglish(o);
+        o["version"] = AppSettings.CurrentVersion;
+    }
+
+    static bool IsOld(JsonObject o) => o.Any(p => p.Key == "kolommen" || DutchNames.ContainsKey(p.Key));
+
+    /// <summary>Whether text is settings in a format from before version 4 (Dutch names).</summary>
+    public static bool IsOldFormat(string json)
+    {
+        try { return JsonNode.Parse(json, documentOptions: DocumentOptions) is JsonObject o && IsOld(o); }
+        catch (JsonException) { return false; }
+    }
+
+    /// <summary>The copy of an older settings file, kept when it is converted to the current format.</summary>
+    public const string BackupName = "settings.before-0.2.json";
+
+    /// <summary>The Dutch names of settings up to version 3, with their English names.</summary>
+    static readonly Dictionary<string, string> DutchNames = new()
+    {
+        ["versie"] = "version", ["scherm"] = "monitor", ["apparaat"] = "device", ["breedte"] = "width", ["hoogte"] = "height",
+        ["indelingen"] = "layouts", ["actieveIndeling"] = "activeLayout", ["naam"] = "name", ["vakken"] = "zones",
+        ["taakbalk"] = "taskbar", ["windowsTaakbalk"] = "windowsTaskbar", ["tussenruimte"] = "gap", ["randruimte"] = "margin",
+        ["scheidingslijn"] = "divider", ["aan"] = "enabled", ["dikte"] = "thickness", ["kleur"] = "color", ["dekking"] = "opacity",
+        ["verbergBijVolledigScherm"] = "hideForFullScreen", ["taakbalken"] = "taskbars", ["stijl"] = "style",
+        ["uitlijning"] = "alignment", ["titels"] = "titles", ["startknop"] = "startButton", ["zoeken"] = "search",
+        ["zoekvak"] = "searchBox", ["taakweergave"] = "taskView", ["vastgemaakteApps"] = "pinnedApps",
+        ["systeemPictogrammen"] = "systemIcons", ["klok"] = "clock", ["datum"] = "date", ["bureaubladKnop"] = "showDesktop",
+        ["voorbeeldBijAanwijzen"] = "hoverPreviews", ["doorschijnend"] = "translucent", ["toetsenbord"] = "keyboard",
+        ["pijlen"] = "arrows", ["verticaal"] = "vertical", ["indelingWisselen"] = "switchLayouts",
+        ["nieuweVenstersInZoneVanMuis"] = "newWindowsInMouseZone", ["wegslepenKrimptTerug"] = "dragAwayRestores",
+        ["animatieOnderdrukken"] = "suppressAnimation", ["uitzonderingen"] = "exceptions",
+        ["eersteStartAfgerond"] = "firstRunCompleted", ["taal"] = "language", ["alsAdministrator"] = "runAsAdministrator",
+    };
+
+    /// <summary>The Dutch values of settings up to version 3, per (English) setting name.</summary>
+    static readonly Dictionary<string, Dictionary<string, string>> DutchValues = new()
+    {
+        ["language"] = new() { ["automatisch"] = AppSettings.LanguageAuto },
+        ["alignment"] = new() { ["midden"] = TaskbarSettings.AlignCenter, ["links"] = TaskbarSettings.AlignLeft },
+        ["windowsTaskbar"] = new()
+        {
+            ["normaal"] = ZoneLayout.TaskbarNormal, ["automatischVerbergen"] = ZoneLayout.TaskbarAutoHide,
+            ["verbergen"] = ZoneLayout.TaskbarHidden,
+        },
+        ["taskbar"] = new() { ["onder"] = FreeZone.TaskbarBottom, ["boven"] = FreeZone.TaskbarTop },
+    };
+
+    /// <summary>Renames Dutch names and values to English, everywhere in the tree, keeping the order.</summary>
+    static void ToEnglish(JsonNode? node)
+    {
+        if (node is JsonArray array)
+        {
+            foreach (var item in array) ToEnglish(item);
+            return;
+        }
+        if (node is not JsonObject o) return;
+        var properties = o.ToList();
+        o.Clear();
+        foreach (var (key, value) in properties)
+        {
+            string name = DutchNames.TryGetValue(key, out var english) ? english : key;
+            if (o.ContainsKey(name)) continue;
+            if (value is JsonValue v && v.TryGetValue(out string? text) && DutchValues.TryGetValue(name, out var values)
+                && values.TryGetValue(text, out var englishValue))
+                o[name] = englishValue;
+            else
+            {
+                ToEnglish(value);
+                o[name] = value;
+            }
+        }
     }
 
     static void TreeToZones(JsonObject node, double x, double y, double w, double h, JsonArray output)
@@ -300,7 +373,7 @@ public sealed class SettingsStore : IDisposable
         return true;
     }
 
-    /// <summary>Probeert tekst te lezen en te controleren. Geeft bij een fout een begrijpelijke melding.</summary>
+    /// <summary>Tries to read and check text. Gives an understandable message on an error.</summary>
     public static bool TryParse(string json, out AppSettings settings, out string? error)
     {
         settings = new AppSettings();
@@ -330,7 +403,7 @@ public sealed class SettingsStore : IDisposable
         return Text.Get("Error.Json");
     }
 
-    /// <summary>Laadt het bestand. Bestaat het niet, dan gelden de standaardinstellingen.</summary>
+    /// <summary>Loads the file. If it doesn't exist, the default settings apply.</summary>
     public AppSettings Load(out string? error)
     {
         error = null;
@@ -340,9 +413,26 @@ public sealed class SettingsStore : IDisposable
             return Current;
         }
         string text = File.ReadAllText(FilePath);
-        if (TryParse(text, out var s, out error)) Current = s;
-        else Current = new AppSettings { FirstRunCompleted = true };
         lastWritten = text;
+        if (!TryParse(text, out var s, out error))
+        {
+            Current = new AppSettings { FirstRunCompleted = true };
+            return Current;
+        }
+        Current = s;
+        if (IsOldFormat(text))
+        {
+            // Write an older file once in the current format, so editing it by hand uses the current names.
+            // The original (with any comments in it) is kept next to it.
+            try
+            {
+                string backup = Path.Combine(Directory, BackupName);
+                if (!File.Exists(backup)) File.Copy(FilePath, backup);
+                Save(s);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
         return Current;
     }
 
@@ -384,7 +474,7 @@ public sealed class SettingsStore : IDisposable
 
         lock (gate)
         {
-            if (text == lastWritten) return; // eigen wijziging
+            if (text == lastWritten) return; // our own change
             lastWritten = text;
         }
         if (TryParse(text, out var s, out string? error))
