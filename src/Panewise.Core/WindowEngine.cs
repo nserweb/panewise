@@ -216,7 +216,7 @@ public sealed class WindowEngine : IDisposable
         Native.UnhookWinEvent(hookCloak);
         Native.UnhookWinEvent(hookSystem);
         Native.UnhookWindowsHookEx(hookKeyboard);
-        Log.Write("Engine gestopt.");
+        Log.Write("Engine stopped.");
     }
 
     static void SafeRun(Action action)

@@ -62,6 +62,11 @@ public partial class App : Application
         }
         if (Installer.IsSetup(e.Args))
         {
+            if (e.Args.Contains("--silent"))
+            {
+                Shutdown(Installer.InstallSilently());
+                return;
+            }
             var setup = new InstallerWindow();
             setup.Closed += (_, _) => Shutdown();
             setup.Show();

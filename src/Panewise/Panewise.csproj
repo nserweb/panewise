@@ -18,8 +18,8 @@
     <Authors>nserweb</Authors>
     <Description>Split one big screen into virtual monitors, each with its own Windows 11 style taskbar.</Description>
     <Copyright>© 2026 nserweb</Copyright>
-    <Version>0.2.0</Version>
-    <InformationalVersion>0.2.0-beta</InformationalVersion>
+    <Version>0.2.1</Version>
+    <InformationalVersion>0.2.1-beta</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>Assets\panewise.ico</ApplicationIcon>
   </PropertyGroup>

@@ -59,10 +59,11 @@ static class Installer
 
     // ---------------------------------------------------------------- install
 
-    public static void Install(bool autostart, bool desktopShortcut)
+    /// <summary>Installs or updates. Returns whether a running Panewise was stopped for it.</summary>
+    public static bool Install(bool autostart, bool desktopShortcut)
     {
         string source = Environment.ProcessPath ?? throw new InvalidOperationException("ProcessPath");
-        StopRunning();
+        bool wasRunning = StopRunning();
         Directory.CreateDirectory(InstallDir);
         CopyWithRetry(source, InstalledExe);
 
@@ -80,6 +81,29 @@ static class Installer
 
         Register(new FileInfo(InstalledExe).Length);
         Log.Write($"Panewise {DisplayVersion} installed.");
+        return wasRunning;
+    }
+
+    /// <summary>
+    /// Installs without a window (--install --silent, as package managers such as winget do). An update keeps the
+    /// choices of the existing installation and restarts Panewise if it was running; a new installation starts with
+    /// Windows and gets no desktop shortcut. Returns the exit code.
+    /// </summary>
+    public static int InstallSilently()
+    {
+        try
+        {
+            bool existing = InstalledVersion() is not null;
+            bool autostart = !existing || Autostart.IsEnabled;
+            bool desktop = existing && HasDesktopLink;
+            if (Install(autostart, desktop)) LaunchInstalled();
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Log.Write("Silent install failed: " + ex.GetType().Name + ": " + ex.Message);
+            return 1;
+        }
     }
 
     /// <summary>Starts the installed app (as a normal user).</summary>
@@ -151,13 +175,13 @@ static class Installer
 
     /// <summary>
     /// Asks a running Panewise (or the older Monitor Optimizer) to stop cleanly, so the Windows taskbar is
-    /// restored and the file is released. Throws a message if that fails.
+    /// restored and the file is released. Throws a message if that fails. Returns whether anything was running.
     /// </summary>
-    static void StopRunning()
+    static bool StopRunning()
     {
         int self = Environment.ProcessId;
         bool Running() => Process.GetProcessesByName("Panewise").Concat(Process.GetProcessesByName("MonitorOptimizer")).Any(p => p.Id != self);
-        if (!Running()) return;
+        if (!Running()) return false;
         NamedObjects.Signal(App.ExitEventName);
         // Versions before 0.2, including the one still called "Monitor Optimizer".
         NamedObjects.Signal(@"Local\panewise-afsluiten");
@@ -165,6 +189,7 @@ static class Installer
         var sw = Stopwatch.StartNew();
         while (Running() && sw.ElapsedMilliseconds < 10000) Thread.Sleep(200);
         if (Running()) throw new InvalidOperationException(Text.Get("Install.StillRunning"));
+        return true;
     }
 
     // ---------------------------------------------------------------- uninstall

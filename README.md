@@ -7,14 +7,26 @@
 <p align="center"><strong>One screen. As many monitors as you want.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/nserweb/panewise/releases/download/v0.2.0-beta/Panewise-Setup-0.2.0-beta.exe">Download the beta</a> ·
+  <a href="https://github.com/nserweb/panewise/releases/download/v0.2.1-beta/Panewise-Setup-0.2.1-beta.exe">Download the beta</a> ·
   <a href="https://nserweb.github.io/panewise/">Website</a> ·
   <a href="https://github.com/nserweb/panewise/issues">Feedback</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Windows moving between three virtual monitors on one screen, then a switch to another layout" width="900">
+</p>
+
 Panewise splits one big or ultrawide display into virtual monitors on Windows. A window maximizes inside its own zone instead of across the whole screen, <kbd>Win</kbd>+<kbd>←</kbd>/<kbd>→</kbd> moves it between zones, and every zone can have its own Windows 11-style taskbar. Your other displays stay exactly as they are.
 
-> **Beta.** This is a public beta (0.2.0). It works well day to day, but expect rough edges. Please report anything odd in [Issues](https://github.com/nserweb/panewise/issues).
+> **Beta.** This is a public beta (0.2.1). It works well day to day, but expect rough edges. Please report anything odd in [Issues](https://github.com/nserweb/panewise/issues).
+
+## Screenshots
+
+![Three browser windows, each maximized in its own virtual monitor with its own taskbar](docs/assets/screen.png)
+
+| Layouts | Taskbars | Windows |
+| --- | --- | --- |
+| ![The layout editor](docs/assets/settings-layouts.png) | ![Taskbar settings](docs/assets/settings-taskbars.png) | ![Window settings](docs/assets/settings-windows.png) |
 
 ## Features
 
@@ -48,13 +60,13 @@ Panewise splits one big or ultrawide display into virtual monitors on Windows. A
 
 ## Install
 
-1. Download [`Panewise-Setup-0.2.0-beta.exe`](https://github.com/nserweb/panewise/releases/download/v0.2.0-beta/Panewise-Setup-0.2.0-beta.exe) (69 MB, self-contained: no .NET needed).
+1. Download [`Panewise-Setup-0.2.1-beta.exe`](https://github.com/nserweb/panewise/releases/download/v0.2.1-beta/Panewise-Setup-0.2.1-beta.exe) (69 MB, self-contained: no .NET needed).
 2. Run it and click **Install**.
    - Panewise installs for your Windows account only, without administrator rights, to `%LocalAppData%\Programs\Panewise`.
    - You choose whether it starts with Windows and whether you get a desktop shortcut.
 3. A short wizard asks which screen to split and how. After that, Panewise lives in the system tray.
 
-**SmartScreen warning?** The beta isn't code-signed yet, so Windows may say *"Windows protected your PC"*. Click **More info** and then **Run anyway**. To verify the download, compare `Get-FileHash .\Panewise-Setup-0.2.0-beta.exe` with the SHA-256 on the [release page](https://github.com/nserweb/panewise/releases/tag/v0.2.0-beta).
+**SmartScreen warning?** The beta isn't code-signed yet, so Windows may say *"Windows protected your PC"*. Click **More info** and then **Run anyway**. To verify the download, compare `Get-FileHash .\Panewise-Setup-0.2.1-beta.exe` with the SHA-256 on the [release page](https://github.com/nserweb/panewise/releases/tag/v0.2.1-beta).
 
 **Updating:** run a newer setup file. It closes the running Panewise, replaces it and keeps your settings.
 
@@ -99,6 +111,7 @@ Requirements: Windows 11, 64-bit. Windows 10 may work but hasn't been tested in 
 | `Panewise.exe --quit` | Quit a running Panewise and restore the Windows taskbar |
 | `Panewise.exe --settings-dir <folder>` | Use a different settings folder (handy for testing) |
 | `Panewise.exe --install` | Show the installer |
+| `Panewise.exe --install --silent` | Install or update without a window; keeps your autostart and shortcut choices |
 | `Panewise.exe --uninstall [--quiet]` | Uninstall |
 | `Panewise.exe --no-admin` | Start once without administrator rights, even if administrator mode is on |
 
